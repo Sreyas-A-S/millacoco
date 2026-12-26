@@ -82,17 +82,11 @@ class RateLimitMiddleware implements MiddlewareInterface
     private function getClientIp(Request $request): string
     {
         $serverParams = $request->getServerParams();
+        $remoteAddr = $serverParams['REMOTE_ADDR'] ?? '127.0.0.1';
 
-        // Check trusted reverse-proxy headers if present
-        if (!empty($serverParams['HTTP_CF_CONNECTING_IP'])) {
-            return $serverParams['HTTP_CF_CONNECTING_IP'];
-        }
-
-        if (!empty($serverParams['HTTP_X_FORWARDED_FOR'])) {
-            $ips = explode(',', $serverParams['HTTP_X_FORWARDED_FOR']);
-            return trim($ips[0]);
-        }
-
-        return $serverParams['REMOTE_ADDR'] ?? '127.0.0.1';
+        // Use REMOTE_ADDR by default to prevent IP-spoofing via forged proxy headers.
+        // If deployed behind a trusted reverse proxy (e.g. Cloudflare), configure
+        // trusted proxy IPs before honoring X-Forwarded-For / CF-Connecting-IP.
+        return filter_var($remoteAddr, FILTER_VALIDATE_IP) ? $remoteAddr : '127.0.0.1';
     }
 }

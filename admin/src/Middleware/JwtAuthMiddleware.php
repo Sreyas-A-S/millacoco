@@ -31,6 +31,11 @@ class JwtAuthMiddleware implements MiddlewareInterface
 
         try {
             $decoded = JWT::decode($token, new Key($this->jwtConfig['secret'], $this->jwtConfig['algorithm']));
+            // Verify issuer claim if configured
+            $expectedIssuer = $this->jwtConfig['issuer'] ?? null;
+            if ($expectedIssuer !== null && (($decoded->iss ?? null) !== $expectedIssuer)) {
+                return $this->unauthorizedResponse($request, 'Invalid token issuer.');
+            }
             // Attach validated user credentials to the request attributes
             $request = $request->withAttribute('jwt_user', $decoded);
             return $handler->handle($request);

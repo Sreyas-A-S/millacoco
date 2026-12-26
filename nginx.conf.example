@@ -59,7 +59,17 @@ server {
     # --------------------------------------------------------------------------
     # Security Rule 1: Block sensitive files, databases, logs, hidden files
     # --------------------------------------------------------------------------
-    location ~* \.(sqlite|db|log|env|git|htaccess|sql)$ {
+    location ~* \.(sqlite|db|log|env|git|htaccess|sql|lock|jwt_secret)$ {
+        deny all;
+        return 404;
+    }
+
+    location ~* ^/(update_credentials|test_marketplaces)\.php$ {
+        deny all;
+        return 404;
+    }
+
+    location ~* ^/admin/(config|database|src|vendor)/ {
         deny all;
         return 404;
     }

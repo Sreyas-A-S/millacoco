@@ -1,6 +1,7 @@
 # Environment and sensitive files
 .env
 *.env
+admin/config/.jwt_secret
 
 # SQLite databases, journals, and lock files
 admin/database/*.sqlite

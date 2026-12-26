@@ -113,7 +113,7 @@ class SettingsController
                         name="{$key}" 
                         id="setting-{$key}" 
                         rows="3" 
-                        class="w-full px-4 py-2.5 rounded-xl border border-stone-200 focus:border-[#611B10] focus:ring-2 focus:ring-[#611B10]/15 outline-none transition text-xs sm:text-sm text-stone-900 bg-stone-50/50"
+                        class="w-full px-4 py-2.5 rounded-xl border border-[#D4A853]/40 focus:border-[#611B10] focus:ring-2 focus:ring-[#611B10]/15 outline-none transition text-xs sm:text-sm text-stone-900 bg-[#FAF5EC]/70 focus:bg-white"
                         placeholder="Enter {$label}..."
                     >{$val}</textarea>
 HTML;
@@ -124,7 +124,7 @@ HTML;
                         name="{$key}" 
                         id="setting-{$key}" 
                         value="{$val}" 
-                        class="w-full px-4 py-2.5 rounded-xl border border-stone-200 focus:border-[#611B10] focus:ring-2 focus:ring-[#611B10]/15 outline-none transition text-xs sm:text-sm text-stone-900 bg-stone-50/50"
+                        class="w-full px-4 py-2.5 rounded-xl border border-[#D4A853]/40 focus:border-[#611B10] focus:ring-2 focus:ring-[#611B10]/15 outline-none transition text-xs sm:text-sm text-stone-900 bg-[#FAF5EC]/70 focus:bg-white"
                         placeholder="Enter {$label}..."
                     >
 HTML;
@@ -230,7 +230,7 @@ HTML;
                 </a>
                 <a href="/mc-desk/products" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/5 text-[#FAF5EC]/80 hover:text-white transition">
                     <i class="fa-solid fa-arrow-up-right-from-square w-4"></i>
-                    <span>Marketplace Redirects</span>
+                    <span>Product Catalog</span>
                 </a>
                 <a href="/mc-desk/combos-reviews" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/5 text-[#FAF5EC]/80 hover:text-white transition">
                     <i class="fa-solid fa-box-open w-4"></i>
@@ -238,7 +238,7 @@ HTML;
                 </a>
                 <a href="/mc-desk/settings" class="flex items-center space-x-3 px-4 py-3 rounded-xl bg-white/10 text-[#D4A853] transition">
                     <i class="fa-solid fa-sliders w-4"></i>
-                    <span>Site Content & Copy</span>
+                    <span>Site Settings</span>
                 </a>
                 <a href="/" target="_blank" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/5 text-[#FAF5EC]/80 hover:text-white transition">
                     <i class="fa-solid fa-store w-4"></i>

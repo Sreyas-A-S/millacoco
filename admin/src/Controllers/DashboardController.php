@@ -169,9 +169,17 @@ HTML;
                     <i class="fa-solid fa-chart-pie w-4"></i>
                     <span>Dashboard</span>
                 </a>
-                <a href="/mc-desk/content" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/5 text-[#FAF5EC]/80 hover:text-white transition">
+                <a href="/mc-desk/products" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/5 text-[#FAF5EC]/80 hover:text-white transition">
+                    <i class="fa-solid fa-box-open w-4"></i>
+                    <span>Product Catalog</span>
+                </a>
+                <a href="/mc-desk/combos-reviews" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/5 text-[#FAF5EC]/80 hover:text-white transition">
                     <i class="fa-solid fa-layer-group w-4"></i>
-                    <span>Content Management</span>
+                    <span>Combos &amp; Reviews</span>
+                </a>
+                <a href="/mc-desk/settings" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/5 text-[#FAF5EC]/80 hover:text-white transition">
+                    <i class="fa-solid fa-gear w-4"></i>
+                    <span>Site Settings</span>
                 </a>
                 <a href="/" target="_blank" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/5 text-[#FAF5EC]/80 hover:text-white transition">
                     <i class="fa-solid fa-store w-4"></i>
@@ -181,7 +189,7 @@ HTML;
         </div>
 
         <!-- User Info / Logout -->
-        <div class="p-4 border-t border-[#D4A853]/20 bg-black/10">
+        <div class="mt-auto shrink-0 p-4 border-t border-[#D4A853]/20 bg-black/10">
             <div class="flex items-center justify-between">
                 <div>
                     <div class="text-xs font-bold text-white">{$adminName}</div>
@@ -243,7 +251,7 @@ HTML;
         </div>
 
         <!-- Most Clicked Items Showcase Table -->
-        <div class="bg-white rounded-2xl sm:rounded-3xl border border-[#D4A853]/30 p-4 sm:p-6 shadow-xs">
+        <div class="hidden bg-white rounded-2xl sm:rounded-3xl border border-[#D4A853]/30 p-4 sm:p-6 shadow-xs">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
                     <h3 class="font-serif font-bold text-sm sm:text-base text-[#611B10] flex items-center gap-2">

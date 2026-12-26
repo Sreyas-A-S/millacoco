@@ -1,10 +1,13 @@
 RewriteEngine On
 
-# 1. Protect SQLite and sensitive configuration files
-<FilesMatch "\.(sqlite|db|log|env)$">
+# 1. Protect SQLite, hidden files, sensitive config, and utility scripts
+<FilesMatch "(\.(sqlite|db|log|env|sql|lock|jwt_secret)|^(update_credentials|test_marketplaces)\.php|composer\.(json|lock))$">
     Order allow,deny
     Deny from all
 </FilesMatch>
+
+# Block direct access to internal admin directories
+RewriteRule ^admin/(config|database|src|vendor)/ - [F,L]
 
 # 2. Redirect explicit /index.html to root /
 RewriteCond %{THE_REQUEST} \s/index\.html[?\s] [NC]

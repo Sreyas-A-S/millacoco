@@ -481,9 +481,17 @@ HTML;
                     <i class="fa-solid fa-chart-pie w-4"></i>
                     <span>Dashboard</span>
                 </a>
-                <a href="/mc-desk/content" class="flex items-center space-x-3 px-4 py-3 rounded-xl bg-white/10 text-[#D4A853] transition">
+                <a href="/mc-desk/products" class="flex items-center space-x-3 px-4 py-3 rounded-xl bg-white/10 text-[#D4A853] transition">
+                    <i class="fa-solid fa-box-open w-4"></i>
+                    <span>Product Catalog</span>
+                </a>
+                <a href="/mc-desk/combos-reviews" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/5 text-[#FAF5EC]/80 hover:text-white transition">
                     <i class="fa-solid fa-layer-group w-4"></i>
-                    <span>Content Management</span>
+                    <span>Combos &amp; Reviews</span>
+                </a>
+                <a href="/mc-desk/settings" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/5 text-[#FAF5EC]/80 hover:text-white transition">
+                    <i class="fa-solid fa-gear w-4"></i>
+                    <span>Site Settings</span>
                 </a>
                 <a href="/" target="_blank" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/5 text-[#FAF5EC]/80 hover:text-white transition">
                     <i class="fa-solid fa-store w-4"></i>
@@ -493,7 +501,7 @@ HTML;
         </div>
 
         <!-- User Info / Logout -->
-        <div class="p-4 border-t border-[#D4A853]/20 bg-black/10 flex items-center justify-between">
+        <div class="mt-auto shrink-0 p-4 border-t border-[#D4A853]/20 bg-black/10 flex items-center justify-between">
             <div>
                 <div class="text-xs font-bold text-white">{$adminName}</div>
                 <div class="text-[10px] text-[#D4A853]">{$adminRole}</div>
@@ -513,8 +521,8 @@ HTML;
     <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
         <header class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 pb-4 border-b border-[#D4A853]/20 gap-3">
             <div>
-                <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#611B10]">Content Management Hub</h2>
-                <p class="text-xs text-[#611B10]/70 mt-0.5">Manage products, combo packs, customer reviews, and site text copy in one unified place.</p>
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#611B10]">Product Catalog</h2>
+                <p class="text-xs text-[#611B10]/70 mt-0.5">Manage products, pricing, and destination storefront links.</p>
             </div>
             <div class="flex items-center gap-2">
                 <button onclick="openAddProductModal()" class="px-4 py-2.5 rounded-full bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white font-bold text-xs shadow-md transition active:scale-95 flex items-center gap-1.5">
@@ -523,30 +531,6 @@ HTML;
                 </button>
             </div>
         </header>
-
-        <!-- Sub-Navigation Tabs inside Content Management -->
-        <div class="flex flex-wrap items-center gap-2 mb-6">
-            <button type="button" onclick="switchHubSection('products', this)" class="hub-tab active px-4 py-2 rounded-full text-xs font-bold bg-white text-[#611B10] border border-[#D4A853]/30 transition flex items-center gap-2">
-                <i class="fa-solid fa-bottle-droplet"></i>
-                <span>Products Catalog</span>
-            </button>
-            <button type="button" onclick="switchHubSection('flagship', this)" class="hub-tab px-4 py-2 rounded-full text-xs font-bold bg-white text-stone-700 hover:text-[#611B10] border border-[#D4A853]/30 transition flex items-center gap-2">
-                <i class="fa-solid fa-bottle-water"></i>
-                <span>Flagship Showcase</span>
-            </button>
-            <button type="button" onclick="switchHubSection('combos', this)" class="hub-tab px-4 py-2 rounded-full text-xs font-bold bg-white text-stone-700 hover:text-[#611B10] border border-[#D4A853]/30 transition flex items-center gap-2">
-                <i class="fa-solid fa-boxes-packing"></i>
-                <span>Combo Offers</span>
-            </button>
-            <button type="button" onclick="switchHubSection('reviews', this)" class="hub-tab px-4 py-2 rounded-full text-xs font-bold bg-white text-stone-700 hover:text-[#611B10] border border-[#D4A853]/30 transition flex items-center gap-2">
-                <i class="fa-solid fa-star"></i>
-                <span>Customer Reviews</span>
-            </button>
-            <button type="button" onclick="switchHubSection('settings', this)" class="hub-tab px-4 py-2 rounded-full text-xs font-bold bg-white text-stone-700 hover:text-[#611B10] border border-[#D4A853]/30 transition flex items-center gap-2">
-                <i class="fa-solid fa-sliders"></i>
-                <span>Site Texts &amp; Contact</span>
-            </button>
-        </div>
 
         <!-- Section 1: Products Catalog Table -->
         <div id="hub-section-products" class="hub-pane space-y-4">
@@ -2362,12 +2346,11 @@ HTML;
                 $ch = curl_init();
                 curl_setopt($ch, CURLOPT_URL, $url);
                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-                curl_setopt($ch, CURLOPT_MAXREDIRS, 6);
+                curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
                 curl_setopt($ch, CURLOPT_ENCODING, 'gzip, deflate');
                 curl_setopt($ch, CURLOPT_TIMEOUT, 9);
-                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
 
                 $headers = array_merge([
                     'User-Agent: ' . $userAgent,
@@ -2388,22 +2371,21 @@ HTML;
                 $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
                 curl_close($ch);
 
-                if ($result !== false && $code >= 200 && $code < 400 && strlen($result) > 100) {
+                if ($result !== false && $code >= 200 && $code < 300 && strlen($result) > 100) {
                     return $result;
                 }
             }
 
-            // Fallback to stream context
+            // Fallback to stream context with TLS verification enabled
             $ctx = stream_context_create([
                 'http' => [
                     'timeout' => 8,
-                    'follow_location' => 1,
-                    'max_redirects' => 5,
+                    'follow_location' => 0,
                     'user_agent' => $userAgent
                 ],
                 'ssl' => [
-                    'verify_peer' => false,
-                    'verify_peer_name' => false
+                    'verify_peer' => true,
+                    'verify_peer_name' => true
                 ]
             ]);
             $res = @file_get_contents($url, false, $ctx);
@@ -2531,10 +2513,19 @@ HTML;
             return $response->withStatus(400)->withHeader('Content-Type', 'application/json');
         }
 
+        $maxSizeBytes = 5 * 1024 * 1024; // 5 MB limit
+        if (($photo->getSize() ?? 0) > $maxSizeBytes) {
+            $response->getBody()->write(json_encode([
+                'status' => 'error',
+                'message' => 'Image file is too large. Maximum allowed size is 5 MB.'
+            ]));
+            return $response->withStatus(422)->withHeader('Content-Type', 'application/json');
+        }
+
         $filename = $photo->getClientFilename();
         $ext = strtolower(pathinfo((string)$filename, PATHINFO_EXTENSION));
 
-        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'])) {
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
             $response->getBody()->write(json_encode([
                 'status' => 'error',
                 'message' => 'Only JPG, PNG, WEBP, or GIF image formats are accepted.'
@@ -2550,6 +2541,7 @@ HTML;
         $baseName = 'upload_' . time() . '_' . bin2hex(random_bytes(3));
         $targetWebpName = $baseName . '.webp';
         $targetPath = $imagesDir . '/' . $targetWebpName;
+        $tempFile = null;
 
         try {
             $stream = $photo->getStream();
@@ -2557,14 +2549,26 @@ HTML;
             $stream->rewind();
             file_put_contents($tempFile, $stream->getContents());
 
+            // Verify actual MIME type from file content (prevents spoofed extensions)
+            $finfo = new \finfo(FILEINFO_MIME_TYPE);
+            $realMime = $finfo->file($tempFile);
+            $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+            if (!in_array($realMime, $allowedMimes, true)) {
+                @unlink($tempFile);
+                $response->getBody()->write(json_encode([
+                    'status' => 'error',
+                    'message' => 'Uploaded file is not a valid image.'
+                ]));
+                return $response->withStatus(422)->withHeader('Content-Type', 'application/json');
+            }
+
             // Check if GD can create image and convert/compress to WebP
             $imageResource = null;
-            switch ($ext) {
-                case 'jpg':
-                case 'jpeg':
+            switch ($realMime) {
+                case 'image/jpeg':
                     if (function_exists('imagecreatefromjpeg')) $imageResource = @imagecreatefromjpeg($tempFile);
                     break;
-                case 'png':
+                case 'image/png':
                     if (function_exists('imagecreatefrompng')) {
                         $imageResource = @imagecreatefrompng($tempFile);
                         if ($imageResource) {
@@ -2574,50 +2578,53 @@ HTML;
                         }
                     }
                     break;
-                case 'webp':
+                case 'image/webp':
                     if (function_exists('imagecreatefromwebp')) $imageResource = @imagecreatefromwebp($tempFile);
                     break;
-                case 'gif':
+                case 'image/gif':
                     if (function_exists('imagecreatefromgif')) $imageResource = @imagecreatefromgif($tempFile);
                     break;
             }
 
-            if ($imageResource && function_exists('imagewebp')) {
-                // Resize if oversized (keep max dimension 1400px)
-                $origW = imagesx($imageResource);
-                $origH = imagesy($imageResource);
-                $maxDim = 1400;
-
-                if ($origW > $maxDim || $origH > $maxDim) {
-                    $ratio = min($maxDim / $origW, $maxDim / $origH);
-                    $newW = (int)round($origW * $ratio);
-                    $newH = (int)round($origH * $ratio);
-                    $resized = imagecreatetruecolor($newW, $newH);
-                    imagealphablending($resized, false);
-                    imagesavealpha($resized, true);
-                    imagecopyresampled($resized, $imageResource, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
-                    imagedestroy($imageResource);
-                    $imageResource = $resized;
-                }
-
-                // Compress to WebP at 85 quality
-                imagewebp($imageResource, $targetPath, 85);
-                imagedestroy($imageResource);
-                @unlink($tempFile);
-            } else {
-                // Fallback direct move if GD cannot decode
+            if (!$imageResource || !function_exists('imagewebp')) {
                 if ($imageResource) imagedestroy($imageResource);
-                if (file_exists($tempFile)) {
-                    @copy($tempFile, $targetPath);
-                    @unlink($tempFile);
-                } else {
-                    $photo->moveTo($targetPath);
-                }
+                @unlink($tempFile);
+                $response->getBody()->write(json_encode([
+                    'status' => 'error',
+                    'message' => 'Could not decode uploaded image. Please upload a valid JPG, PNG, WEBP, or GIF file.'
+                ]));
+                return $response->withStatus(422)->withHeader('Content-Type', 'application/json');
             }
+
+            // Resize if oversized (keep max dimension 1400px)
+            $origW = imagesx($imageResource);
+            $origH = imagesy($imageResource);
+            $maxDim = 1400;
+
+            if ($origW > $maxDim || $origH > $maxDim) {
+                $ratio = min($maxDim / $origW, $maxDim / $origH);
+                $newW = (int)round($origW * $ratio);
+                $newH = (int)round($origH * $ratio);
+                $resized = imagecreatetruecolor($newW, $newH);
+                imagealphablending($resized, false);
+                imagesavealpha($resized, true);
+                imagecopyresampled($resized, $imageResource, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+                imagedestroy($imageResource);
+                $imageResource = $resized;
+            }
+
+            // Compress to WebP at 85 quality
+            imagewebp($imageResource, $targetPath, 85);
+            imagedestroy($imageResource);
+            @unlink($tempFile);
         } catch (\Throwable $e) {
+            if ($tempFile && file_exists($tempFile)) {
+                @unlink($tempFile);
+            }
+            error_log('Image upload error: ' . $e->getMessage());
             $response->getBody()->write(json_encode([
                 'status' => 'error',
-                'message' => 'Failed to process and compress image: ' . $e->getMessage()
+                'message' => 'Failed to process and compress image.'
             ]));
             return $response->withStatus(500)->withHeader('Content-Type', 'application/json');
         }

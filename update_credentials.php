@@ -1,4 +1,9 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: This utility script can only be run from the command line.');
+}
+
 $db = new PDO('sqlite:' . __DIR__ . '/admin/database/millacoco.sqlite');
 $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 

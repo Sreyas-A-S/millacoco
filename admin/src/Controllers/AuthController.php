@@ -116,10 +116,15 @@ class AuthController
             ]
         ]));
 
+        $serverParams = $request->getServerParams();
+        $isHttps = (!empty($serverParams['HTTPS']) && $serverParams['HTTPS'] !== 'off')
+            || (($serverParams['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        $secureFlag = $isHttps ? '; Secure' : '';
+
         return $response
             ->withHeader('Content-Type', 'application/json')
             // Set secure, HttpOnly, SameSite=Strict cookie for browser sessions
-            ->withHeader('Set-Cookie', "admin_jwt={$token}; Path=/mc-desk; HttpOnly; SameSite=Strict; Max-Age=86400");
+            ->withHeader('Set-Cookie', "admin_jwt={$token}; Path=/mc-desk; HttpOnly; SameSite=Strict{$secureFlag}; Max-Age=86400");
     }
 
     /**
