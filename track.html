@@ -54,12 +54,15 @@
         </div>
     </header>
 
-    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] gap-6 items-start">
         <!-- Quick Tracking Lookup Bar (accepts full link or tracking code) -->
-        <form onsubmit="handleTrackLookup(event)" class="mb-6 bg-white rounded-2xl border border-[#D4A853]/30 shadow-sm p-2.5 flex items-center gap-2">
-            <i class="fa-solid fa-magnifying-glass text-[#D4A853] text-xs pl-2.5 shrink-0"></i>
-            <input type="text" id="tr-lookup-input" placeholder="Paste full tracking link or enter code (e.g. MC-A67076F7)..." class="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-[#611B10] placeholder-stone-400 outline-none py-1.5">
-            <button type="submit" class="px-5 py-2 rounded-xl bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white text-xs font-bold transition shrink-0">Track</button>
+        <form onsubmit="handleTrackLookup(event)" class="bg-white rounded-2xl border border-[#D4A853]/30 shadow-sm p-3 lg:p-4 flex flex-col sm:flex-row lg:flex-col items-stretch gap-2 lg:gap-3 lg:sticky lg:top-24">
+            <div class="relative flex-1 min-w-0">
+                <i class="fa-solid fa-magnifying-glass text-[#D4A853] text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="tr-lookup-input" placeholder="Paste link or code (e.g. MC-A67076F7)" class="w-full bg-[#FAF5EC]/60 border border-[#D4A853]/25 rounded-xl text-xs sm:text-sm text-[#611B10] placeholder-stone-400 outline-none focus:border-[#D4A853] py-2.5 pl-9 pr-3">
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white text-xs font-bold transition shrink-0">Track</button>
         </form>
         <div id="track-card" class="bg-white rounded-[2rem] border border-[#D4A853]/30 shadow-xl overflow-hidden">
             <!-- Top Banner Header -->
@@ -131,6 +134,7 @@
             <i class="fa-solid fa-box-open text-4xl text-[#D4A853]"></i>
             <h2 class="font-serif font-bold text-2xl text-[#611B10]">Tracking link not found</h2>
             <p class="text-xs text-stone-500">Please double-check the link shared with you.</p>
+        </div>
         </div>
     </main>
 
