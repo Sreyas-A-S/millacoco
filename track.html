@@ -84,9 +84,9 @@
                         <span class="w-1.5 h-1.5 rounded-full bg-[#611B10] animate-pulse"></span>
                         <span id="tr-badge-text">-</span>
                     </span>
-                    <span id="tr-loc-pill" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-white border border-white/20">
-                        <i class="fa-solid fa-location-dot text-[#D4A853] text-[11px]"></i>
-                        <span id="tr-location">-</span>
+                    <span id="tr-loc-pill" class="inline-flex items-center gap-1.5 max-w-[240px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-white border border-white/20">
+                        <i class="fa-solid fa-location-dot text-[#D4A853] text-[11px] shrink-0"></i>
+                        <span id="tr-location" class="truncate">-</span>
                     </span>
                 </div>
             </div>
@@ -130,7 +130,7 @@
                         <i class="fa-solid fa-clock-rotate-left text-[#D4A853] text-sm"></i>
                         <span>Tracking History</span>
                     </h3>
-                    <div id="tr-history-list" class="relative pl-5 space-y-4 border-l-2 border-[#D4A853]/35"></div>
+                    <div id="tr-history-list" class="relative pl-5 space-y-4"></div>
                 </div>
             </div>
         </div>
@@ -255,7 +255,10 @@
                 document.getElementById('tr-code').textContent = d.tracking_code;
                 document.getElementById('tr-customer').textContent = d.customer_name;
                 document.getElementById('tr-badge-text').textContent = d.status;
-                document.getElementById('tr-location').textContent = d.location || 'Processing at Milla Coco';
+                const locText = d.location || 'Processing at Milla Coco';
+                const locEl = document.getElementById('tr-location');
+                locEl.textContent = locText;
+                locEl.title = locText;
                 document.getElementById('tr-courier').textContent = d.courier_name || 'To be assigned';
                 document.getElementById('tr-updated').textContent = d.updated_at || '-';
                 if (d.order_note) {
@@ -265,15 +268,22 @@
 
                 if (Array.isArray(d.events) && d.events.length > 0) {
                     document.getElementById('tr-history-wrap').classList.remove('hidden');
+                    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
                     document.getElementById('tr-history-list').innerHTML = d.events.map((ev, i) => `
                         <div class="relative">
-                            <span class="absolute -left-[27px] top-1 w-3 h-3 rounded-full border-2 border-white shadow ${i === 0 ? 'bg-[#611B10]' : 'bg-[#D4A853]'}"></span>
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="font-bold text-xs text-[#611B10]">${ev.status}</span>
-                                <span class="text-[10px] font-mono text-stone-400">${ev.created_at || ''}</span>
+                            ${i < d.events.length - 1 ? '<span class="absolute -left-[21px] top-4 -bottom-5 w-0.5 bg-[#D4A853]/35"></span>' : ''}
+                            <span class="absolute -left-[27px] top-2 w-3.5 h-3.5 rounded-full border-2 border-white shadow ${i === 0 ? 'bg-[#611B10] ring-4 ring-[#D4A853]/25' : 'bg-[#D4A853]'}"></span>
+                            <div class="bg-[#FAF5EC]/70 border border-[#D4A853]/20 rounded-2xl px-4 py-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-xs text-[#611B10]">${esc(ev.status)}</span>
+                                        ${i === 0 ? '<span class="text-[9px] font-bold uppercase tracking-wider text-[#D4A853] bg-[#611B10] px-2 py-0.5 rounded-full">Latest</span>' : ''}
+                                    </div>
+                                    <span class="text-[10px] font-mono text-stone-400">${esc(ev.created_at || '')}</span>
+                                </div>
+                                ${ev.location ? `<p class="text-[11px] text-stone-600 mt-1"><i class="fa-solid fa-location-dot text-[#D4A853] mr-1 text-[10px]"></i>${esc(ev.location)}</p>` : ''}
+                                ${ev.note ? `<p class="text-[11px] text-stone-500 mt-0.5">${esc(ev.note)}</p>` : ''}
                             </div>
-                            ${ev.location ? `<p class="text-[11px] text-stone-600 mt-0.5"><i class="fa-solid fa-location-dot text-[#D4A853] mr-1 text-[10px]"></i>${ev.location}</p>` : ''}
-                            ${ev.note ? `<p class="text-[11px] text-stone-500 mt-0.5">${ev.note}</p>` : ''}
                         </div>
                     `).join('');
                 }
