@@ -19,9 +19,13 @@ if ($uri !== '/' && file_exists($filePath) && !is_dir($filePath)) {
 // 3. Clean URL routing for storefront pages (no .html extensions required)
 $cleanPath = trim($uri, '/');
 
-// Dynamic sitemap.xml from SQLite
+// Dynamic sitemap.xml & llms.txt from SQLite
 if ($cleanPath === 'sitemap.xml') {
     require __DIR__ . '/sitemap.php';
+    exit;
+}
+if ($cleanPath === 'llms.txt') {
+    require __DIR__ . '/llms.php';
     exit;
 }
 

@@ -19,6 +19,7 @@ RewriteRule ^ %1 [R=301,L]
 
 # 4a. Dynamic sitemap.xml & clean product detail URLs
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^llms\.txt$ llms.php [L]
 RewriteRule ^product/[^/]+/?$ product.php [L]
 
 # 4. Internally resolve clean URLs to their corresponding .html files
