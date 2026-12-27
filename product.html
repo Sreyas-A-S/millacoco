@@ -118,12 +118,36 @@
 
                 <!-- Actions -->
                 <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-stone-200/70">
-                    <button id="pd-buy-btn" type="button" class="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white px-7 py-3.5 rounded-full text-sm font-bold transition shadow-md active:scale-95">
+                    <button id="pd-buy-btn" type="button" class="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white px-7 py-3.5 rounded-full text-sm font-bold transition shadow-md active:scale-95">
                         <span>Buy Now</span>
                         <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
                     </button>
+                    <div class="relative" id="pd-share-wrap">
+                        <button type="button" id="pd-share-btn" onclick="handlePdShare()" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-[#FAF5EC] text-[#611B10] border border-[#D4A853]/40 px-5 py-3.5 rounded-full text-sm font-semibold transition shadow-2xs active:scale-95" title="Share this product">
+                            <i class="fa-solid fa-share-nodes text-xs text-[#D4A853]"></i>
+                            <span>Share</span>
+                        </button>
+                        <div id="pd-share-menu" class="hidden absolute right-0 bottom-full mb-2 w-52 bg-[#fffcf8] border border-[#D4A853]/35 rounded-2xl shadow-xl py-1.5 z-40 overflow-hidden">
+                            <a id="pd-share-wa" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-sage-800 hover:bg-[#FAF5EC] hover:text-[#142E1C] transition">
+                                <i class="fa-brands fa-whatsapp text-sm text-emerald-600 w-4 text-center"></i>
+                                <span>Share on WhatsApp</span>
+                            </a>
+                            <a id="pd-share-fb" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-sage-800 hover:bg-[#FAF5EC] hover:text-[#611B10] transition">
+                                <i class="fa-brands fa-facebook text-sm text-blue-600 w-4 text-center"></i>
+                                <span>Share on Facebook</span>
+                            </a>
+                            <a id="pd-share-x" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-sage-800 hover:bg-[#FAF5EC] hover:text-[#611B10] transition">
+                                <i class="fa-brands fa-x-twitter text-sm text-stone-800 w-4 text-center"></i>
+                                <span>Share on X</span>
+                            </a>
+                            <button type="button" onclick="copyPdLink()" class="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-sage-800 hover:bg-[#FAF5EC] hover:text-[#611B10] transition border-t border-stone-100">
+                                <i id="pd-copy-icon" class="fa-regular fa-copy text-sm text-[#D4A853] w-4 text-center"></i>
+                                <span id="pd-copy-label">Copy Link</span>
+                            </button>
+                        </div>
+                    </div>
                     <a href="/products" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-[#FAF5EC] text-[#611B10] border border-[#D4A853]/40 px-5 py-3.5 rounded-full text-sm font-semibold transition">
-                        <span>Back to Catalog</span>
+                        <span>Back</span>
                     </a>
                 </div>
             </div>
@@ -273,6 +297,42 @@
             document.body.style.overflow = '';
         }
 
+        let pdCurrentTitle = 'Milla Coco Pure Kerala Coconut Oil';
+
+        function handlePdShare() {
+            const url = window.location.href;
+            const text = `Check out ${pdCurrentTitle} from Milla Coco:`;
+            if (navigator.share) {
+                navigator.share({ title: pdCurrentTitle, text, url }).catch(() => {});
+                return;
+            }
+            const encUrl = encodeURIComponent(url);
+            const encText = encodeURIComponent(`${text} ${url}`);
+            document.getElementById('pd-share-wa').href = `https://wa.me/?text=${encText}`;
+            document.getElementById('pd-share-fb').href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+            document.getElementById('pd-share-x').href = `https://twitter.com/intent/tweet?text=${encText}`;
+            document.getElementById('pd-share-menu').classList.toggle('hidden');
+        }
+
+        function copyPdLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                document.getElementById('pd-copy-label').textContent = 'Copied!';
+                document.getElementById('pd-copy-icon').className = 'fa-solid fa-check text-sm text-emerald-600 w-4 text-center';
+                setTimeout(() => {
+                    document.getElementById('pd-copy-label').textContent = 'Copy Link';
+                    document.getElementById('pd-copy-icon').className = 'fa-regular fa-copy text-sm text-[#D4A853] w-4 text-center';
+                    document.getElementById('pd-share-menu').classList.add('hidden');
+                }, 1400);
+            }).catch(() => {});
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('pd-share-wrap');
+            if (wrap && !wrap.contains(e.target)) {
+                document.getElementById('pd-share-menu')?.classList.add('hidden');
+            }
+        });
+
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') closePdLightbox();
             if (!document.getElementById('pd-lightbox').classList.contains('hidden')) {
@@ -326,6 +386,7 @@
                     return;
                 }
 
+                pdCurrentTitle = product.name || 'Milla Coco';
                 document.title = `${product.name} | Milla Coco`;
                 document.getElementById('pd-crumb').textContent = product.name;
                 document.getElementById('pd-name').textContent = product.name;
