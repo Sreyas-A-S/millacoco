@@ -387,18 +387,27 @@ HTML;
         }
         async function handleCreate(e) {
             e.preventDefault();
-            const res = await fetch('/mc-desk/api/admin/tracking', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    customer_name: document.getElementById('c-name').value,
-                    courier_name: document.getElementById('c-courier').value,
-                    status: document.getElementById('c-status').value,
-                    location: document.getElementById('c-loc').value,
-                    order_note: document.getElementById('c-note').value
-                })
-            });
-            if (res.ok) window.location.reload();
+            try {
+                const res = await fetch('/mc-desk/api/admin/tracking', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        customer_name: document.getElementById('c-name').value,
+                        courier_name: document.getElementById('c-courier').value,
+                        status: document.getElementById('c-status').value,
+                        location: document.getElementById('c-loc').value,
+                        order_note: document.getElementById('c-note').value
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.status === 'success') {
+                    window.location.reload();
+                } else {
+                    alert(data.message || 'Could not create tracking link (HTTP ' + res.status + ').');
+                }
+            } catch (err) {
+                alert('Network error creating tracking link.');
+            }
         }
         async function handleUpdate(e) {
             e.preventDefault();
