@@ -206,7 +206,7 @@ class TrackingController
 
         $couriers = $this->db->query("SELECT DISTINCT courier_name FROM shipments WHERE courier_name IS NOT NULL AND courier_name <> '' ORDER BY courier_name ASC")->fetchAll(PDO::FETCH_COLUMN);
 
-        // Embedded inside a <script> JS literal, so keep quotes intact; HEX_TAG prevents </script> breakout
+        // Embedded inside an inline JS literal, so keep quotes intact; HEX_TAG prevents closing-tag breakout
         $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS;
         $couriersJson = json_encode(array_values($couriers), $jsonFlags);
         $productsJson = json_encode($productsList, $jsonFlags);
@@ -358,35 +358,24 @@ HTML;
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-bold text-stone-700 mb-1">Courier <span class="font-normal text-stone-400">(search or type)</span></label>
+                        <label class="block font-bold text-stone-700 mb-1">Courier / Product <span class="font-normal text-stone-400">(search or pick)</span></label>
                         <div class="relative" id="c-courier-cb">
                             <div class="relative">
                                 <i class="fa-solid fa-truck-fast absolute left-3 top-1/2 -translate-y-1/2 text-[#D4A853] text-[11px] pointer-events-none"></i>
-                                <input type="text" id="c-courier" autocomplete="off" placeholder="e.g. DTDC / Speed Post" class="w-full pl-8 pr-8 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
+                                <input type="text" id="c-courier" autocomplete="off" placeholder="Search courier or product..." class="w-full pl-8 pr-8 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
                                 <button type="button" tabindex="-1" data-cb-toggle class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#611B10] px-1"><i class="fa-solid fa-chevron-down text-[10px]"></i></button>
                             </div>
-                            <div data-cb-list class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-stone-200 rounded-xl shadow-xl max-h-44 overflow-y-auto py-1"></div>
+                            <div data-cb-list class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-stone-200 rounded-xl shadow-xl max-h-56 overflow-y-auto py-1"></div>
+                        </div>
+                        <div id="c-product-selected" class="hidden mt-1.5 items-center gap-1.5 text-[10px] text-[#611B10]">
+                            <i class="fa-solid fa-circle-check text-emerald-500 shrink-0"></i>
+                            <span class="truncate">Product added to note: <strong id="c-product-name"></strong></span>
+                            <button type="button" onclick="clearSelectedProduct()" class="text-stone-400 hover:text-rose-500 ml-1 shrink-0" title="Remove product"><i class="fa-solid fa-xmark"></i></button>
                         </div>
                     </div>
                     <div>
                         <label class="block font-bold text-stone-700 mb-1">Initial Status</label>
                         <select id="c-status" class="w-full px-3 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">{$statusOptions}</select>
-                    </div>
-                </div>
-                <div>
-                    <label class="block font-bold text-stone-700 mb-1">Product <span class="font-normal text-stone-400">(Optional — adds to order note)</span></label>
-                    <div class="relative" id="c-product-cb">
-                        <div class="relative">
-                            <i class="fa-solid fa-box-open absolute left-3 top-1/2 -translate-y-1/2 text-[#D4A853] text-[11px] pointer-events-none"></i>
-                            <input type="text" id="c-product" autocomplete="off" placeholder="Search and select a product..." class="w-full pl-8 pr-8 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
-                            <button type="button" tabindex="-1" data-cb-toggle class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#611B10] px-1"><i class="fa-solid fa-chevron-down text-[10px]"></i></button>
-                        </div>
-                        <div data-cb-list class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-stone-200 rounded-xl shadow-xl max-h-52 overflow-y-auto py-1"></div>
-                    </div>
-                    <div id="c-product-selected" class="hidden mt-1.5 items-center gap-1.5 text-[11px] text-[#611B10]">
-                        <i class="fa-solid fa-circle-check text-emerald-500"></i>
-                        <span class="truncate">Added to note: <strong id="c-product-name"></strong></span>
-                        <button type="button" onclick="clearSelectedProduct()" class="text-stone-400 hover:text-rose-500 ml-1 shrink-0" title="Remove product"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                 </div>
                 <div>
@@ -419,14 +408,14 @@ HTML;
                     <select id="u-status" class="w-full px-3 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">{$statusOptions}</select>
                 </div>
                 <div>
-                    <label class="block font-bold text-stone-700 mb-1">Courier</label>
+                    <label class="block font-bold text-stone-700 mb-1">Courier / Product</label>
                     <div class="relative" id="u-courier-cb">
                         <div class="relative">
                             <i class="fa-solid fa-truck-fast absolute left-3 top-1/2 -translate-y-1/2 text-[#D4A853] text-[11px] pointer-events-none"></i>
-                            <input type="text" id="u-courier" autocomplete="off" placeholder="Search or type courier" class="w-full pl-8 pr-8 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
+                            <input type="text" id="u-courier" autocomplete="off" placeholder="Search or type courier / product" class="w-full pl-8 pr-8 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
                             <button type="button" tabindex="-1" data-cb-toggle class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#611B10] px-1"><i class="fa-solid fa-chevron-down text-[10px]"></i></button>
                         </div>
-                        <div data-cb-list class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-stone-200 rounded-xl shadow-xl max-h-44 overflow-y-auto py-1"></div>
+                        <div data-cb-list class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-stone-200 rounded-xl shadow-xl max-h-56 overflow-y-auto py-1"></div>
                     </div>
                 </div>
                 <div>
@@ -504,12 +493,19 @@ HTML;
                     list.innerHTML = '<div class="px-3 py-2.5 text-stone-400">' + escTrack(emptyText || 'No matches') + '</div>';
                     return;
                 }
-                list.innerHTML = current.map((it, i) =>
-                    '<button type="button" data-idx="' + i + '" class="w-full flex items-center justify-between gap-2 px-3 py-2 text-left transition ' + (i === active ? 'bg-[#FAF5EC]' : 'hover:bg-[#FAF5EC]') + '">' +
-                        '<span class="font-semibold text-[#611B10] truncate">' + escTrack(it.label) + '</span>' +
+                let html = '';
+                let lastGroup = '';
+                current.forEach((it, i) => {
+                    if (it.group && it.group !== lastGroup) {
+                        lastGroup = it.group;
+                        html += '<div class="px-3 pt-2 pb-1 text-[9px] font-bold uppercase tracking-wider text-stone-400">' + escTrack(it.group) + '</div>';
+                    }
+                    html += '<button type="button" data-idx="' + i + '" class="w-full flex items-center justify-between gap-2 px-3 py-2 text-left transition ' + (i === active ? 'bg-[#FAF5EC]' : 'hover:bg-[#FAF5EC]') + '">' +
+                        '<span class="flex items-center gap-2 min-w-0"><i class="fa-solid ' + escTrack(it.icon || 'fa-tag') + ' text-[#D4A853] text-[10px] w-3.5 text-center shrink-0"></i><span class="font-semibold text-[#611B10] truncate">' + escTrack(it.label) + '</span></span>' +
                         (it.meta ? '<span class="text-[10px] text-stone-400 shrink-0">' + escTrack(it.meta) + '</span>' : '') +
-                    '</button>'
-                ).join('');
+                    '</button>';
+                });
+                list.innerHTML = html;
             }
             function open() {
                 const q = input.value.trim().toLowerCase();
@@ -537,7 +533,6 @@ HTML;
                     prevValue = input.value;
                     input.focus();
                     input.value = '';
-                    if (inputId === 'c-product') clearSelectedProduct(true);
                     open();
                 } else {
                     close();
@@ -582,7 +577,7 @@ HTML;
             const p = TRACK_PRODUCTS.find(x => x.id === item.id);
             if (!p) return;
             selectedProduct = p;
-            document.getElementById('c-product').value = p.name;
+            document.getElementById('c-courier').value = p.name;
             document.getElementById('c-product-name').textContent = p.name;
             const box = document.getElementById('c-product-selected');
             box.classList.remove('hidden');
@@ -596,16 +591,37 @@ HTML;
 
         function clearSelectedProduct(keepInput) {
             selectedProduct = null;
-            if (!keepInput) document.getElementById('c-product').value = '';
+            if (!keepInput) document.getElementById('c-courier').value = '';
             const box = document.getElementById('c-product-selected');
             box.classList.add('hidden');
             box.classList.remove('flex');
         }
 
-        makeTrackCombobox('c-courier-cb', 'c-courier', () => TRACK_COURIERS.map(c => ({ label: c })), null, 'No saved couriers - type to add one');
-        makeTrackCombobox('u-courier-cb', 'u-courier', () => TRACK_COURIERS.map(c => ({ label: c })), null, 'No saved couriers - type to add one');
-        makeTrackCombobox('c-product-cb', 'c-product', () => TRACK_PRODUCTS.map(p => ({ id: p.id, label: p.name, meta: '₹' + p.price.toFixed(0) })), selectProduct, 'No matching products');
-        document.getElementById('c-product').addEventListener('input', function () {
+        function trackCourierProductItems() {
+            const couriers = TRACK_COURIERS.map(c => ({ label: c, type: 'courier', group: 'Saved Couriers', icon: 'fa-truck-fast' }));
+            const products = TRACK_PRODUCTS.map(p => ({ id: p.id, label: p.name, meta: '₹' + p.price.toFixed(0), type: 'product', group: 'Products', icon: 'fa-box-open' }));
+            return couriers.concat(products);
+        }
+
+        makeTrackCombobox('c-courier-cb', 'c-courier', trackCourierProductItems, function (it) {
+            if (it.type === 'product') {
+                selectProduct(it);
+            } else {
+                clearSelectedProduct(true);
+            }
+        }, 'No couriers or products found - type to add a courier');
+
+        makeTrackCombobox('u-courier-cb', 'u-courier', trackCourierProductItems, function (it) {
+            if (it.type === 'product') {
+                const noteEl = document.getElementById('u-note');
+                const addition = '1x ' + it.label;
+                const existing = noteEl.value.trim();
+                if (!existing) noteEl.value = addition;
+                else if (!existing.includes(it.label)) noteEl.value = existing + ', ' + addition;
+            }
+        }, 'No couriers or products found - type to add a courier');
+
+        document.getElementById('c-courier').addEventListener('input', function () {
             if (selectedProduct && this.value.trim() !== selectedProduct.name) clearSelectedProduct(true);
         });
 
