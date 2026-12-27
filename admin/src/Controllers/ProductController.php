@@ -841,6 +841,18 @@ HTML;
                         <input type="hidden" id="add-p-image" value="">
                     </div>
                 </div>
+                <!-- Multi-Image Gallery Uploader (Add) -->
+                <div class="p-3 rounded-2xl bg-stone-50/70 border border-dashed border-[#D4A853]/40 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500">Gallery Photos (Optional)</span>
+                        <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-stone-300 hover:border-[#611B10] text-stone-700 font-semibold text-[10px] transition">
+                            <i class="fa-solid fa-images text-[#611B10]"></i>
+                            <span>Add Photos</span>
+                            <input type="file" multiple accept="image/*" class="hidden" onchange="handleGalleryUpload('add', this)">
+                        </label>
+                    </div>
+                    <div id="add-gallery-strip" class="flex flex-wrap gap-2 empty:hidden"></div>
+                </div>
 
                 <div>
                     <label class="block font-bold text-stone-700 mb-1">Product Title</label>
@@ -1491,6 +1503,7 @@ HTML;
             const image = document.getElementById('add-p-image').value || 'images/product_bottle.webp';
             const external_url = document.getElementById('add-p-url').value;
             const description = (window.addDescQuill ? window.addDescQuill.root.innerHTML : document.getElementById('add-p-desc').value);
+            const gallery = Array.isArray(window.addGallery) ? window.addGallery : [];
 
             try {
                 const res = await fetch('/mc-desk/api/admin/products', {
@@ -2293,6 +2306,51 @@ HTML;
                 window.editDescQuill = new Quill(editEl, { theme: 'snow', placeholder: 'Brief product benefits and features...', modules: { toolbar } });
             }
         })();
+
+        // Multi-image gallery upload & removal helpers
+        window.addGallery = [];
+        window.editGallery = [];
+
+        function renderGalleryStrip(mode) {
+            const list = mode === 'add' ? window.addGallery : window.editGallery;
+            const strip = document.getElementById(mode === 'add' ? 'add-gallery-strip' : 'edit-gallery-strip');
+            if (!strip) return;
+            strip.innerHTML = list.map((src, idx) => {
+                const cleanSrc = String(src).replace(/^\//, '');
+                return '<div class="relative w-14 h-14 rounded-xl overflow-hidden border border-[#D4A853]/40 bg-white shadow-xs shrink-0">'
+                    + '<img src="/' + cleanSrc + '" alt="Gallery" class="w-full h-full object-cover">'
+                    + '<button type="button" onclick="removeGalleryItem(\'' + mode + '\',' + idx + ')" title="Remove image" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[8px] flex items-center justify-center shadow">'
+                    + '<i class="fa-solid fa-xmark"></i></button></div>';
+            }).join('');
+        }
+
+        function removeGalleryItem(mode, idx) {
+            if (mode === 'add') {
+                window.addGallery.splice(idx, 1);
+            } else {
+                window.editGallery.splice(idx, 1);
+            }
+            renderGalleryStrip(mode);
+        }
+
+        async function handleGalleryUpload(mode, inputEl) {
+            const files = Array.from(inputEl.files || []);
+            if (!files.length) return;
+            for (const file of files) {
+                const fd = new FormData();
+                fd.append('photo', file);
+                try {
+                    const res = await fetch('/mc-desk/api/admin/upload-photo', { method: 'POST', body: fd });
+                    const data = await res.json();
+                    if (res.ok && data.status === 'success' && data.image_path) {
+                        if (mode === 'add') window.addGallery.push(data.image_path);
+                        else window.editGallery.push(data.image_path);
+                    }
+                } catch (_) {}
+            }
+            inputEl.value = '';
+            renderGalleryStrip(mode);
+        }
 
         function clearProductImage(mode) {
             const imgEl = document.getElementById(mode === 'add' ? 'add-p-preview-img' : 'edit-p-preview-img');
