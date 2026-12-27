@@ -468,6 +468,8 @@ HTML;
             }
         }
 
+        $ui = require __DIR__ . '/../Views/ui.php';
+
         $html = <<<HTML
 <!DOCTYPE html>
 <html lang="en">
@@ -1519,10 +1521,10 @@ HTML;
                 if (res.ok && data.status === 'success') {
                     window.location.reload();
                 } else {
-                    alert(data.message || 'Error adding product');
+                    uiToast(data.message || 'Error adding product', true);
                 }
             } catch (err) {
-                alert('Network connection error');
+                uiToast('Network connection error', true);
             }
         }
 
@@ -1713,7 +1715,7 @@ HTML;
                 // Client-side WebP compression with quality 0.85
                 canvas.toBlob(async function(blob) {
                     if (!blob) {
-                        alert('Could not process cropped canvas');
+                        uiToast('Could not process cropped canvas', true);
                         confirmBtn.innerHTML = originalBtnHtml;
                         confirmBtn.disabled = false;
                         return;
@@ -1783,11 +1785,11 @@ HTML;
                             }
                             closeCropperModal();
                         } else {
-                            alert(json.message || 'Failed to upload photo');
+                            uiToast(json.message || 'Failed to upload photo', true);
                             if (sourceBadge) sourceBadge.innerText = 'Upload failed';
                         }
                     } catch (err) {
-                        alert('Network error during upload');
+                        uiToast('Network error during upload', true);
                         if (sourceBadge) sourceBadge.innerText = 'Upload failed';
                     } finally {
                         confirmBtn.innerHTML = originalBtnHtml;
@@ -1796,7 +1798,7 @@ HTML;
                 }, 'image/webp', 0.85);
 
             } catch (err) {
-                alert('Crop processing error: ' + err.message);
+                uiToast('Crop processing error: ' + err.message, true);
                 confirmBtn.innerHTML = originalBtnHtml;
                 confirmBtn.disabled = false;
             }
@@ -1858,10 +1860,10 @@ HTML;
                 if (res.ok && data.status === 'success') {
                     window.location.reload();
                 } else {
-                    alert(data.message || 'Error updating product');
+                    uiToast(data.message || 'Error updating product', true);
                 }
             } catch (err) {
-                alert('Network error');
+                uiToast('Network error', true);
             }
         }
 
@@ -1897,25 +1899,30 @@ HTML;
                 if (res.ok && data.status === 'success') {
                     window.location.reload();
                 } else {
-                    alert(data.message || 'Error creating flagship slide');
+                    uiToast(data.message || 'Error creating flagship slide', true);
                 }
             } catch (err) {
-                alert('Network error creating flagship slide');
+                uiToast('Network error creating flagship slide', true);
             }
         }
 
         async function deleteFlagshipSlide(id) {
-            if (!confirm('Are you sure you want to remove this flagship slide?')) return;
+            const ok = await uiConfirm({
+                title: 'Remove Flagship Slide?',
+                message: 'Are you sure you want to remove this flagship slide? This action cannot be undone.',
+                confirmText: 'Remove Slide'
+            });
+            if (!ok) return;
             try {
                 const res = await fetch('/mc-desk/api/admin/flagship/' + id, { method: 'DELETE' });
                 const data = await res.json();
                 if (res.ok && data.status === 'success') {
                     window.location.reload();
                 } else {
-                    alert(data.message || 'Error deleting slide');
+                    uiToast(data.message || 'Error deleting slide', true);
                 }
             } catch (err) {
-                alert('Network error deleting slide');
+                uiToast('Network error deleting slide', true);
             }
         }
 
@@ -1971,10 +1978,10 @@ HTML;
                     closeFlagshipModal();
                     setTimeout(() => window.location.reload(), 600);
                 } else {
-                    alert(data.message || 'Error updating flagship slide');
+                    uiToast(data.message || 'Error updating flagship slide', true);
                 }
             } catch (err) {
-                alert('Network error updating flagship slide');
+                uiToast('Network error updating flagship slide', true);
             } finally {
                 btn.innerHTML = originalText;
                 btn.disabled = false;
@@ -2013,25 +2020,30 @@ HTML;
                 if (res.ok && data.status === 'success') {
                     window.location.reload();
                 } else {
-                    alert(data.message || 'Error creating combo deal');
+                    uiToast(data.message || 'Error creating combo deal', true);
                 }
             } catch (err) {
-                alert('Network error creating combo');
+                uiToast('Network error creating combo', true);
             }
         }
 
         async function deleteComboPack(id) {
-            if (!confirm('Are you sure you want to delete this combo deal?')) return;
+            const ok = await uiConfirm({
+                title: 'Delete Combo Deal?',
+                message: 'Are you sure you want to delete this combo deal? This action cannot be undone.',
+                confirmText: 'Delete Combo'
+            });
+            if (!ok) return;
             try {
                 const res = await fetch('/mc-desk/api/admin/combos/' + id, { method: 'DELETE' });
                 const data = await res.json();
                 if (res.ok && data.status === 'success') {
                     window.location.reload();
                 } else {
-                    alert(data.message || 'Error deleting combo');
+                    uiToast(data.message || 'Error deleting combo', true);
                 }
             } catch (err) {
-                alert('Network error deleting combo');
+                uiToast('Network error deleting combo', true);
             }
         }
 
@@ -2063,10 +2075,10 @@ HTML;
                 if (res.ok && data.status === 'success') {
                     window.location.reload();
                 } else {
-                    alert(data.message || 'Error updating combo');
+                    uiToast(data.message || 'Error updating combo', true);
                 }
             } catch (err) {
-                alert('Network error');
+                uiToast('Network error', true);
             }
         }
 
@@ -2140,25 +2152,30 @@ HTML;
                     closeAddTestimonialModal();
                     setTimeout(() => window.location.reload(), 500);
                 } else {
-                    alert(data.message || 'Error adding review');
+                    uiToast(data.message || 'Error adding review', true);
                 }
             } catch (err) {
-                alert('Network error');
+                uiToast('Network error', true);
             }
         }
 
         async function deleteTestimonial(id) {
-            if (!confirm('Are you sure you want to remove this customer review?')) return;
+            const ok = await uiConfirm({
+                title: 'Remove Customer Review?',
+                message: 'Are you sure you want to remove this customer review? This action cannot be undone.',
+                confirmText: 'Remove Review'
+            });
+            if (!ok) return;
             try {
                 const res = await fetch('/mc-desk/api/admin/testimonials/' + id, { method: 'DELETE' });
                 const data = await res.json();
                 if (res.ok && data.status === 'success') {
                     window.location.reload();
                 } else {
-                    alert(data.message || 'Error deleting review');
+                    uiToast(data.message || 'Error deleting review', true);
                 }
             } catch (err) {
-                alert('Network error');
+                uiToast('Network error', true);
             }
         }
 
@@ -2181,10 +2198,10 @@ HTML;
                 if (res.ok && data.status === 'success') {
                     showHubToast('All site copy and contact settings saved!');
                 } else {
-                    alert(data.message || 'Error saving settings');
+                    uiToast(data.message || 'Error saving settings', true);
                 }
             } catch (err) {
-                alert('Network error');
+                uiToast('Network error', true);
             }
         }
 
@@ -2230,10 +2247,10 @@ HTML;
                 if (res.ok && data.status === 'success') {
                     window.location.reload();
                 } else {
-                    alert(data.message || 'Error updating review');
+                    uiToast(data.message || 'Error updating review', true);
                 }
             } catch (err) {
-                alert('Network error');
+                uiToast('Network error', true);
             }
         }
 
@@ -2386,6 +2403,7 @@ HTML;
             window.location.href = '/mc-desk/login';
         }
     </script>
+{$ui}
 </body>
 </html>
 HTML;

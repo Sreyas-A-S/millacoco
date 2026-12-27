@@ -154,6 +154,8 @@ HTML;
 HTML;
         }
 
+        $ui = require __DIR__ . '/../Views/ui.php';
+
         $html = <<<HTML
 <!DOCTYPE html>
 <html lang="en">
@@ -453,10 +455,10 @@ HTML;
                 if (res.ok && data.status === 'success') {
                     window.location.reload();
                 } else {
-                    alert(data.message || 'Error updating combo');
+                    uiToast(data.message || 'Error updating combo', true);
                 }
             } catch (err) {
-                alert('Network error');
+                uiToast('Network error', true);
             }
         }
 
@@ -478,15 +480,20 @@ HTML;
                 if (res.ok && data.status === 'success') {
                     window.location.reload();
                 } else {
-                    alert(data.message || 'Error adding review');
+                    uiToast(data.message || 'Error adding review', true);
                 }
             } catch (err) {
-                alert('Network error');
+                uiToast('Network error', true);
             }
         }
 
         async function deleteTestimonial(id) {
-            if (!confirm('Are you sure you want to remove this customer review?')) return;
+            const ok = await uiConfirm({
+                title: 'Remove Customer Review?',
+                message: 'Are you sure you want to remove this customer review? This action cannot be undone.',
+                confirmText: 'Remove Review'
+            });
+            if (!ok) return;
             try {
                 const res = await fetch('/mc-desk/api/admin/testimonials/' + id, {
                     method: 'DELETE'
@@ -495,10 +502,10 @@ HTML;
                 if (res.ok && data.status === 'success') {
                     window.location.reload();
                 } else {
-                    alert(data.message || 'Error deleting review');
+                    uiToast(data.message || 'Error deleting review', true);
                 }
             } catch (err) {
-                alert('Network error');
+                uiToast('Network error', true);
             }
         }
 
@@ -613,6 +620,7 @@ HTML;
             }
         }
 </script>
+{$ui}
 </body>
 </html>
 HTML;

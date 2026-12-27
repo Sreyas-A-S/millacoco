@@ -459,10 +459,10 @@ HTML;
                     showTrackToast('Tracking link created & copied!');
                     setTimeout(() => window.location.reload(), 900);
                 } else {
-                    alert(data.message || 'Could not create tracking link (HTTP ' + res.status + ').');
+                    showTrackToast(data.message || 'Could not create tracking link (HTTP ' + res.status + ').');
                 }
             } catch (err) {
-                alert('Network error creating tracking link.');
+                showTrackToast('Network error creating tracking link.');
             }
         }
         async function handleUpdate(e) {
