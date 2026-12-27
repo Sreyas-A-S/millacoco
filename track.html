@@ -57,7 +57,7 @@
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <div class="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-6 items-start">
         <!-- Quick Tracking Lookup Bar (accepts full link or tracking code) -->
-        <form onsubmit="handleTrackLookup(event)" class="bg-white rounded-3xl border border-[#D4A853]/30 shadow-xl p-5 lg:p-6 flex flex-col gap-3 lg:sticky lg:top-24">
+        <form onsubmit="handleTrackLookup(event)" class="bg-white rounded-2xl border border-[#D4A853]/30 shadow-xl p-5 lg:p-6 flex flex-col gap-3 lg:sticky lg:top-24">
             <div class="pb-1">
                 <p class="text-[10px] uppercase tracking-[0.2em] text-[#611B10]/60 font-bold">Order Lookup</p>
                 <h2 class="font-serif font-bold text-lg text-[#611B10] mt-0.5">Track an Order</h2>
@@ -69,7 +69,7 @@
             <button type="submit" class="w-full px-5 py-2.5 rounded-xl bg-[#D4A853] hover:bg-[#c29643] text-[#2B1006] text-xs font-bold transition shrink-0">Track Order</button>
             <p class="text-[10px] text-stone-400 leading-relaxed">Paste the full tracking link or just the code, e.g. MC-A67076F7.</p>
         </form>
-        <div id="track-card" class="bg-white rounded-3xl border border-[#D4A853]/30 shadow-xl overflow-hidden">
+        <div id="track-card" class="bg-white rounded-2xl border border-[#D4A853]/30 shadow-xl overflow-hidden">
             <!-- Top Banner Header -->
             <div class="bg-[#611B10] text-[#FAF5EC] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -135,7 +135,7 @@
             </div>
         </div>
 
-        <div id="track-missing" class="hidden bg-white rounded-3xl border border-[#D4A853]/30 shadow-lg p-12 text-center space-y-3">
+        <div id="track-missing" class="hidden bg-white rounded-2xl border border-[#D4A853]/30 shadow-lg p-12 text-center space-y-3">
             <i class="fa-solid fa-box-open text-4xl text-[#D4A853]"></i>
             <h2 class="font-serif font-bold text-2xl text-[#611B10]">Tracking link not found</h2>
             <p class="text-xs text-stone-500">Please double-check the link shared with you.</p>
