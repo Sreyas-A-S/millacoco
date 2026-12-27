@@ -228,7 +228,7 @@ class TrackingController
                     <button type="button" onclick='openUpdateModal({$id}, {$statusJs}, {$courierJs}, {$locJs}, {$noteJs})' class="px-2.5 py-1.5 rounded-lg bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white text-[11px] font-semibold transition">
                         Update
                     </button>
-                    <button type="button" onclick="deleteShipment({$id})" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition" title="Delete">
+                    <button type="button" onclick="openDeleteModal({$id}, this)" data-code="{$code}" data-customer="{$name}" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition" title="Delete">
                         <i class="fa-solid fa-trash-can text-xs"></i>
                     </button>
                 </td>
@@ -396,6 +396,28 @@ HTML;
         </div>
     </div>
 
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onclick="if(event.target===this) closeDeleteModal()">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl border border-[#D4A853]/30 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shrink-0">
+                    <i class="fa-solid fa-trash-can text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                    <h3 class="font-serif font-bold text-base text-[#611B10]">Delete Tracking Link?</h3>
+                    <p id="delete-target" class="text-[11px] font-mono text-stone-500 mt-0.5 truncate"></p>
+                </div>
+            </div>
+            <p class="text-xs text-stone-600 leading-relaxed">
+                This will permanently remove this tracking link and its full tracking history. Customers will no longer be able to view it. <span class="font-semibold text-stone-700">This action cannot be undone.</span>
+            </p>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition">Cancel</button>
+                <button type="button" id="delete-confirm-btn" onclick="confirmDeleteShipment()" class="px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition disabled:opacity-60 disabled:cursor-not-allowed">Delete</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         function showTrackToast(msg) {
             const t = document.createElement('div');
@@ -458,15 +480,46 @@ HTML;
             });
             if (res.ok) window.location.reload();
         }
-        async function deleteShipment(id) {
-            if (!confirm('Delete this tracking link?')) return;
-            const res = await fetch('/mc-desk/api/admin/tracking/' + id, { method: 'DELETE' });
-            if (res.ok) window.location.reload();
+        let pendingDeleteId = null;
+        function openDeleteModal(id, btn) {
+            pendingDeleteId = id;
+            const code = btn?.dataset?.code || '';
+            const customer = btn?.dataset?.customer || '';
+            document.getElementById('delete-target').textContent = [code, customer].filter(Boolean).join(' • ');
+            const confirmBtn = document.getElementById('delete-confirm-btn');
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = 'Delete';
+            document.getElementById('delete-modal').classList.remove('hidden');
+        }
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            document.getElementById('delete-modal').classList.add('hidden');
+        }
+        async function confirmDeleteShipment() {
+            if (!pendingDeleteId) return;
+            const confirmBtn = document.getElementById('delete-confirm-btn');
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Deleting...';
+            try {
+                const res = await fetch('/mc-desk/api/admin/tracking/' + pendingDeleteId, { method: 'DELETE' });
+                if (res.ok) {
+                    window.location.reload();
+                } else {
+                    showTrackToast('Could not delete tracking link.');
+                    confirmBtn.disabled = false;
+                    confirmBtn.textContent = 'Delete';
+                }
+            } catch (_) {
+                showTrackToast('Network error deleting tracking link.');
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = 'Delete';
+            }
         }
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 document.getElementById('create-modal')?.classList.add('hidden');
                 document.getElementById('update-modal')?.classList.add('hidden');
+                closeDeleteModal();
             }
         });
     </script>
