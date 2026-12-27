@@ -192,6 +192,25 @@ class TrackingController
             $statusOptions .= "<option value=\"{$st}\">{$st}</option>";
         }
 
+        // Data for searchable select comboboxes (couriers + products)
+        try {
+            $products = $this->db->query('SELECT id, name, price FROM products WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll(PDO::FETCH_ASSOC);
+        } catch (\Throwable $e) {
+            $products = [];
+        }
+        $productsList = array_map(static fn(array $p): array => [
+            'id' => (int)$p['id'],
+            'name' => (string)$p['name'],
+            'price' => (float)$p['price'],
+        ], $products);
+
+        $couriers = $this->db->query("SELECT DISTINCT courier_name FROM shipments WHERE courier_name IS NOT NULL AND courier_name <> '' ORDER BY courier_name ASC")->fetchAll(PDO::FETCH_COLUMN);
+
+        // Embedded inside a <script> JS literal, so keep quotes intact; HEX_TAG prevents </script> breakout
+        $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS;
+        $couriersJson = json_encode(array_values($couriers), $jsonFlags);
+        $productsJson = json_encode($productsList, $jsonFlags);
+
         $tableRows = '';
         $sl = 1;
         foreach ($rows as $r) {
@@ -339,12 +358,35 @@ HTML;
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-bold text-stone-700 mb-1">Courier</label>
-                        <input type="text" id="c-courier" placeholder="e.g. DTDC / Speed Post" class="w-full px-3 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
+                        <label class="block font-bold text-stone-700 mb-1">Courier <span class="font-normal text-stone-400">(search or type)</span></label>
+                        <div class="relative" id="c-courier-cb">
+                            <div class="relative">
+                                <i class="fa-solid fa-truck-fast absolute left-3 top-1/2 -translate-y-1/2 text-[#D4A853] text-[11px] pointer-events-none"></i>
+                                <input type="text" id="c-courier" autocomplete="off" placeholder="e.g. DTDC / Speed Post" class="w-full pl-8 pr-8 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
+                                <button type="button" tabindex="-1" data-cb-toggle class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#611B10] px-1"><i class="fa-solid fa-chevron-down text-[10px]"></i></button>
+                            </div>
+                            <div data-cb-list class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-stone-200 rounded-xl shadow-xl max-h-44 overflow-y-auto py-1"></div>
+                        </div>
                     </div>
                     <div>
                         <label class="block font-bold text-stone-700 mb-1">Initial Status</label>
                         <select id="c-status" class="w-full px-3 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">{$statusOptions}</select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Product <span class="font-normal text-stone-400">(Optional — adds to order note)</span></label>
+                    <div class="relative" id="c-product-cb">
+                        <div class="relative">
+                            <i class="fa-solid fa-box-open absolute left-3 top-1/2 -translate-y-1/2 text-[#D4A853] text-[11px] pointer-events-none"></i>
+                            <input type="text" id="c-product" autocomplete="off" placeholder="Search and select a product..." class="w-full pl-8 pr-8 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
+                            <button type="button" tabindex="-1" data-cb-toggle class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#611B10] px-1"><i class="fa-solid fa-chevron-down text-[10px]"></i></button>
+                        </div>
+                        <div data-cb-list class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-stone-200 rounded-xl shadow-xl max-h-52 overflow-y-auto py-1"></div>
+                    </div>
+                    <div id="c-product-selected" class="hidden mt-1.5 items-center gap-1.5 text-[11px] text-[#611B10]">
+                        <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                        <span class="truncate">Added to note: <strong id="c-product-name"></strong></span>
+                        <button type="button" onclick="clearSelectedProduct()" class="text-stone-400 hover:text-rose-500 ml-1 shrink-0" title="Remove product"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                 </div>
                 <div>
@@ -378,7 +420,14 @@ HTML;
                 </div>
                 <div>
                     <label class="block font-bold text-stone-700 mb-1">Courier</label>
-                    <input type="text" id="u-courier" class="w-full px-3 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
+                    <div class="relative" id="u-courier-cb">
+                        <div class="relative">
+                            <i class="fa-solid fa-truck-fast absolute left-3 top-1/2 -translate-y-1/2 text-[#D4A853] text-[11px] pointer-events-none"></i>
+                            <input type="text" id="u-courier" autocomplete="off" placeholder="Search or type courier" class="w-full pl-8 pr-8 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
+                            <button type="button" tabindex="-1" data-cb-toggle class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#611B10] px-1"><i class="fa-solid fa-chevron-down text-[10px]"></i></button>
+                        </div>
+                        <div data-cb-list class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-stone-200 rounded-xl shadow-xl max-h-44 overflow-y-auto py-1"></div>
+                    </div>
                 </div>
                 <div>
                     <label class="block font-bold text-stone-700 mb-1">Location</label>
@@ -430,6 +479,136 @@ HTML;
             const url = window.location.origin + '/track/' + code;
             navigator.clipboard.writeText(url).then(() => showTrackToast('Copied: ' + url)).catch(() => showTrackToast('Link ready: ' + url));
         }
+
+        // --- Searchable select comboboxes (couriers + products) ---
+        const TRACK_COURIERS = {$couriersJson};
+        const TRACK_PRODUCTS = {$productsJson};
+        let selectedProduct = null;
+
+        function escTrack(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function makeTrackCombobox(rootId, inputId, getItems, onPick, emptyText) {
+            const root = document.getElementById(rootId);
+            const input = document.getElementById(inputId);
+            if (!root || !input) return;
+            const list = root.querySelector('[data-cb-list]');
+            const toggle = root.querySelector('[data-cb-toggle]');
+            let current = [];
+            let active = -1;
+            let prevValue = '';
+
+            function paint() {
+                if (!current.length) {
+                    list.innerHTML = '<div class="px-3 py-2.5 text-stone-400">' + escTrack(emptyText || 'No matches') + '</div>';
+                    return;
+                }
+                list.innerHTML = current.map((it, i) =>
+                    '<button type="button" data-idx="' + i + '" class="w-full flex items-center justify-between gap-2 px-3 py-2 text-left transition ' + (i === active ? 'bg-[#FAF5EC]' : 'hover:bg-[#FAF5EC]') + '">' +
+                        '<span class="font-semibold text-[#611B10] truncate">' + escTrack(it.label) + '</span>' +
+                        (it.meta ? '<span class="text-[10px] text-stone-400 shrink-0">' + escTrack(it.meta) + '</span>' : '') +
+                    '</button>'
+                ).join('');
+            }
+            function open() {
+                const q = input.value.trim().toLowerCase();
+                current = getItems().filter(it => !q || it.label.toLowerCase().includes(q));
+                active = -1;
+                paint();
+                list.classList.remove('hidden');
+            }
+            function close() {
+                list.classList.add('hidden');
+                active = -1;
+            }
+            function pick(it) {
+                if (!it) return;
+                input.value = it.label;
+                close();
+                if (onPick) onPick(it);
+            }
+
+            input.addEventListener('focus', open);
+            input.addEventListener('input', open);
+            toggle && toggle.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                if (list.classList.contains('hidden')) {
+                    prevValue = input.value;
+                    input.focus();
+                    input.value = '';
+                    if (inputId === 'c-product') clearSelectedProduct(true);
+                    open();
+                } else {
+                    close();
+                }
+            });
+            list.addEventListener('mousedown', (e) => {
+                const btn = e.target.closest('[data-idx]');
+                if (!btn) return;
+                e.preventDefault();
+                pick(current[Number(btn.dataset.idx)]);
+            });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (list.classList.contains('hidden')) open();
+                    active = Math.min(active + 1, current.length - 1);
+                    paint();
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    active = Math.max(active - 1, 0);
+                    paint();
+                } else if (e.key === 'Enter') {
+                    if (!list.classList.contains('hidden') && current.length) {
+                        e.preventDefault();
+                        pick(current[active >= 0 ? active : 0]);
+                    }
+                } else if (e.key === 'Escape') {
+                    e.stopPropagation();
+                    close();
+                }
+            });
+            input.addEventListener('blur', () => {
+                setTimeout(() => {
+                    if (input.value.trim() === '' && prevValue) input.value = prevValue;
+                    prevValue = '';
+                    close();
+                }, 120);
+            });
+        }
+
+        function selectProduct(item) {
+            const p = TRACK_PRODUCTS.find(x => x.id === item.id);
+            if (!p) return;
+            selectedProduct = p;
+            document.getElementById('c-product').value = p.name;
+            document.getElementById('c-product-name').textContent = p.name;
+            const box = document.getElementById('c-product-selected');
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            const noteEl = document.getElementById('c-note');
+            const addition = '1x ' + p.name;
+            const existing = noteEl.value.trim();
+            if (!existing) noteEl.value = addition;
+            else if (!existing.includes(p.name)) noteEl.value = existing + ', ' + addition;
+        }
+
+        function clearSelectedProduct(keepInput) {
+            selectedProduct = null;
+            if (!keepInput) document.getElementById('c-product').value = '';
+            const box = document.getElementById('c-product-selected');
+            box.classList.add('hidden');
+            box.classList.remove('flex');
+        }
+
+        makeTrackCombobox('c-courier-cb', 'c-courier', () => TRACK_COURIERS.map(c => ({ label: c })), null, 'No saved couriers - type to add one');
+        makeTrackCombobox('u-courier-cb', 'u-courier', () => TRACK_COURIERS.map(c => ({ label: c })), null, 'No saved couriers - type to add one');
+        makeTrackCombobox('c-product-cb', 'c-product', () => TRACK_PRODUCTS.map(p => ({ id: p.id, label: p.name, meta: '₹' + p.price.toFixed(0) })), selectProduct, 'No matching products');
+        document.getElementById('c-product').addEventListener('input', function () {
+            if (selectedProduct && this.value.trim() !== selectedProduct.name) clearSelectedProduct(true);
+        });
+
         function openUpdateModal(id, status, courier, loc, note) {
             document.getElementById('u-id').value = id;
             document.getElementById('u-status').value = status;
