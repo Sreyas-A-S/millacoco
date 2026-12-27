@@ -84,15 +84,9 @@
             </div>
 
             <!-- Timeline Body -->
-            <div class="p-6 sm:p-8 space-y-8">
-                <!-- Desktop Horizontal Progress -->
-                <div id="tr-steps-desktop" class="hidden sm:grid sm:grid-cols-6 gap-2 relative pt-1"></div>
-
-                <!-- Mobile Vertical Timeline -->
-                <div id="tr-steps-mobile" class="sm:hidden space-y-4"></div>
-
+            <div class="p-6 sm:p-8 space-y-6">
                 <!-- Details Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-6 border-t border-stone-100 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div class="bg-[#FAF5EC] border border-[#D4A853]/20 rounded-2xl p-4 flex items-center gap-3">
                         <div class="w-9 h-9 rounded-xl bg-white border border-[#D4A853]/30 flex items-center justify-center text-[#611B10] shrink-0">
                             <i class="fa-solid fa-truck-fast"></i>
@@ -237,14 +231,6 @@
         }
 
         (async function () {
-            const STEPS = [
-                { label: 'Order Placed', icon: 'fa-receipt' },
-                { label: 'Packed', icon: 'fa-box' },
-                { label: 'Dispatched', icon: 'fa-warehouse' },
-                { label: 'In Transit', icon: 'fa-truck-fast' },
-                { label: 'Out for Delivery', icon: 'fa-motorcycle' },
-                { label: 'Delivered', icon: 'fa-house-circle-check' },
-            ];
             const parts = window.location.pathname.split('/').filter(Boolean);
             const code = parts[0] === 'track' && parts[1] ? decodeURIComponent(parts[1]) : new URLSearchParams(location.search).get('code');
             if (!code) {
@@ -267,32 +253,6 @@
                     document.getElementById('tr-note').textContent = d.order_note;
                     document.getElementById('tr-note-wrap').classList.remove('hidden');
                 }
-                const idx = STEPS.findIndex(s => s.label === d.status);
-
-                document.getElementById('tr-steps-desktop').innerHTML = STEPS.map((st, i) => {
-                    const done = i <= idx;
-                    const active = i === idx;
-                    return `<div class="flex flex-col items-center text-center relative">
-                        <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm mb-2 transition shadow-sm ${active ? 'bg-[#611B10] text-[#D4A853] ring-4 ring-[#D4A853]/30' : done ? 'bg-[#611B10] text-[#D4A853]' : 'bg-stone-100 text-stone-400'}">
-                            <i class="fa-solid ${st.icon}"></i>
-                        </div>
-                        <span class="text-[11px] leading-tight ${done ? 'font-bold text-[#611B10]' : 'text-stone-400'}">${st.label}</span>
-                    </div>`;
-                }).join('');
-
-                document.getElementById('tr-steps-mobile').innerHTML = STEPS.map((st, i) => {
-                    const done = i <= idx;
-                    const active = i === idx;
-                    return `<div class="flex items-center gap-3.5">
-                        <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs shrink-0 ${active ? 'bg-[#611B10] text-[#D4A853] ring-4 ring-[#D4A853]/30' : done ? 'bg-[#611B10] text-[#D4A853]' : 'bg-stone-100 text-stone-400'}">
-                            <i class="fa-solid ${st.icon}"></i>
-                        </div>
-                        <div class="flex-1 flex items-center justify-between gap-2">
-                            <span class="text-sm ${done ? 'font-bold text-[#611B10]' : 'text-stone-400'}">${st.label}</span>
-                            ${active ? '<span class="text-[10px] font-bold uppercase tracking-wider text-[#D4A853] bg-[#611B10] px-2 py-0.5 rounded-full">Current</span>' : ''}
-                        </div>
-                    </div>`;
-                }).join('');
 
                 if (Array.isArray(d.events) && d.events.length > 0) {
                     document.getElementById('tr-history-wrap').classList.remove('hidden');
