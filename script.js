@@ -173,14 +173,83 @@ function toggleFavorite(event, title, price, image = '') {
 
     saveFavorites();
 
-    // Trigger pop animation on target button
+    // Trigger pop animation & floating hearts burst on target button
     if (event && event.currentTarget) {
         const btn = event.currentTarget;
         btn.classList.add('heart-pop');
         setTimeout(() => btn.classList.remove('heart-pop'), 450);
+        if (isFav) {
+            spawnHeartBurst(btn);
+        }
     }
 
     updateFavoritesUI();
+}
+
+function spawnHeartBurst(anchorEl) {
+    const rect = anchorEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const count = 7;
+
+    for (let i = 0; i < count; i++) {
+        const p = document.createElement('i');
+        p.className = 'fa-solid fa-heart heart-burst-particle';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 28 + Math.random() * 26;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist - 22;
+        const scale = 0.65 + Math.random() * 0.55;
+        p.style.left = cx + 'px';
+        p.style.top = cy + 'px';
+        p.style.setProperty('--tx', tx + 'px');
+        p.style.setProperty('--ty', ty + 'px');
+        p.style.setProperty('--s', scale.toFixed(2));
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 750);
+    }
+
+    // Fly a heart directly to the favorites icon in the header
+    const headerFavBtn = document.querySelector('button[onclick*="openFavoritesModal"]');
+    if (headerFavBtn) {
+        const targetRect = headerFavBtn.getBoundingClientRect();
+        const tx = targetRect.left + targetRect.width / 2;
+        const ty = targetRect.top + targetRect.height / 2;
+
+        const flyer = document.createElement('i');
+        flyer.className = 'fa-solid fa-heart';
+        flyer.style.cssText = `
+            position: fixed;
+            left: ${cx}px;
+            top: ${cy}px;
+            z-index: 100000;
+            pointer-events: none;
+            color: #e11d48;
+            font-size: 16px;
+            transform: translate(-50%, -50%) scale(1.1);
+            filter: drop-shadow(0 3px 8px rgba(225, 29, 72, 0.35));
+            transition: left 0.65s cubic-bezier(0.32, 0, 0.25, 1),
+                        top 0.65s cubic-bezier(0.2, 0.9, 0.3, 1.05),
+                        transform 0.65s cubic-bezier(0.32, 0, 0.25, 1),
+                        opacity 0.65s ease;
+        `;
+        document.body.appendChild(flyer);
+
+        setTimeout(() => {
+            requestAnimationFrame(() => {
+                flyer.style.left = tx + 'px';
+                flyer.style.top = ty + 'px';
+                flyer.style.transform = 'translate(-50%, -50%) scale(0.55)';
+                flyer.style.opacity = '0.9';
+            });
+        }, 120);
+
+        setTimeout(() => {
+            flyer.remove();
+            headerFavBtn.classList.add('heart-pop');
+            setTimeout(() => headerFavBtn.classList.remove('heart-pop'), 450);
+        }, 790);
+    }
 }
 
 function updateFavoritesUI() {
@@ -559,6 +628,18 @@ let productCatalog = [
     }
 ];
 
+// Deter casual right-click save & drag-and-drop on images
+document.addEventListener('contextmenu', (e) => {
+    if (e.target && e.target.tagName === 'IMG') {
+        e.preventDefault();
+    }
+});
+document.addEventListener('dragstart', (e) => {
+    if (e.target && e.target.tagName === 'IMG') {
+        e.preventDefault();
+    }
+});
+
 // Asynchronously sync active products and redirect URLs from SQLite API
 async function syncProductsFromDatabase() {
     try {
@@ -568,6 +649,7 @@ async function syncProductsFromDatabase() {
             if (json.status === 'success' && Array.isArray(json.data) && json.data.length > 0) {
                 productCatalog = json.data.map(p => ({
                     id: p.id,
+                    slug: p.slug || '',
                     name: p.name,
                     price: parseFloat(p.price),
                     discounted_from: p.discounted_from ? parseFloat(p.discounted_from) : null,
@@ -601,11 +683,11 @@ function renderDynamicProductGrid() {
                     <button onclick="toggleFavorite(event, '${item.name}', ${item.price}, '${item.image}')" class="fav-btn-toggle absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 text-sage-400 hover:text-rose-500 shadow-sm flex items-center justify-center transition-transform hover:scale-105 active:scale-95" title="Add to Favorites" data-title="${item.name}">
                         <i class="fa-regular fa-heart text-[10px] sm:text-xs"></i>
                     </button>
-                    <img src="${item.image}" alt="${item.name}" class="product-card-img img-skeleton-pending w-full h-full object-cover" onload="this.classList.add('img-skeleton-loaded')" loading="lazy">
+                    <img src="${item.image}" alt="${item.name}" onclick="window.location.href='/product/${encodeURIComponent(item.slug || item.id || '')}'" class="product-card-img img-skeleton-pending w-full h-full object-cover cursor-pointer" onload="this.classList.add('img-skeleton-loaded')" loading="lazy">
                 </div>
                 <div class="px-0.5 pb-0.5 flex flex-col justify-between flex-1">
                     <div>
-                        <h3 class="font-serif font-semibold text-xs sm:text-base text-sage-900 leading-snug">${item.name}</h3>
+                        <h3 class="font-serif font-semibold text-xs sm:text-base text-sage-900 leading-snug"><a href="/product/${encodeURIComponent(item.slug || item.id || '')}" class="hover:text-[#611B10] transition">${item.name}</a></h3>
                         <p class="text-[10px] sm:text-xs text-sage-600 my-0.5 sm:my-1 line-clamp-1">${item.desc}</p>
                         <p class="price-tag text-xs sm:text-sm font-bold text-sage-900 mb-2 sm:mb-2.5 flex items-center justify-center gap-1.5">
                             <span>₹${item.price.toFixed(2)}</span>
@@ -2159,14 +2241,14 @@ function renderCatalogProductCard(item) {
                 <button onclick="toggleFavorite(event, '${item.name.replace(/'/g, "\'")}', ${item.price}, '${item.image}')" class="fav-btn-toggle absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 hover:bg-white text-sage-700 shadow-sm flex items-center justify-center transition hover:scale-105 active:scale-90 z-10" data-title="${item.name}" title="Save Favorite">
                     <i class="fa-regular fa-heart text-[10px] sm:text-xs text-sage-400 group-hover:text-rose-500"></i>
                 </button>
-                <img src="${item.image}" alt="${item.name}" class="product-card-img img-skeleton-pending w-full h-full object-cover" onload="this.classList.add('img-skeleton-loaded')" loading="lazy">
+                <img src="${item.image}" alt="${item.name}" onclick="window.location.href='/product/${encodeURIComponent(item.slug || item.id || '')}'" class="product-card-img img-skeleton-pending w-full h-full object-cover cursor-pointer" onload="this.classList.add('img-skeleton-loaded')" loading="lazy">
             </div>
             <div class="px-0.5">
                 <div class="flex items-center space-x-1 text-[#D4A853] text-[10px] mb-1">
                     <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
                     <span class="text-sage-500 text-[10px] ml-1">(${item.rating || '5.0'})</span>
                 </div>
-                <h3 class="font-serif font-bold text-xs sm:text-base text-sage-900 leading-snug">${item.name}</h3>
+                <h3 class="font-serif font-bold text-xs sm:text-base text-sage-900 leading-snug"><a href="/product/${encodeURIComponent(item.slug || item.id || '')}" class="hover:text-[#611B10] transition">${item.name}</a></h3>
                 <p class="text-[10px] sm:text-xs text-sage-600 my-1 line-clamp-2">${item.desc || ''}</p>
                 <p class="price-tag text-xs sm:text-sm font-bold text-[#611B10] mb-2.5 sm:mb-3 flex items-center gap-1.5">
                     <span>₹${Number(item.price).toFixed(2)}</span>
@@ -2318,12 +2400,37 @@ function resetAndRenderCatalog() {
     loadNextProductBatch();
 }
 
-function initCatalogInfiniteScroll() {
+async function initCatalogInfiniteScroll() {
     const grid = document.getElementById('catalog-grid');
     const sentinel = document.getElementById('catalog-infinite-sentinel');
     if (!grid || !sentinel) return;
 
     harvestCatalogProducts();
+
+    // Load live products from the Slim 4 API when no static cards are present
+    if (catalogBatchState.allProducts.length === 0) {
+        try {
+            const res = await fetch('/mc-desk/api/products');
+            const json = await res.json();
+            if (json.status === 'success' && Array.isArray(json.data)) {
+                catalogBatchState.allProducts = json.data.map(p => ({
+                    id: p.id,
+                    slug: p.slug || '',
+                    name: p.name || '',
+                    desc: p.description || p.name || '',
+                    category: (p.category || 'cooking').toLowerCase(),
+                    price: parseFloat(p.price) || 0,
+                    rating: '5.0',
+                    tag: p.tag || '',
+                    image: p.image || 'images/product_bottle.webp',
+                    externalUrl: p.external_url || ''
+                }));
+                loadNextProductBatch();
+            }
+        } catch (err) {
+            console.error('Failed to load catalog products:', err);
+        }
+    }
 
     // IntersectionObserver to auto-load next batch when user scrolls near the bottom
     if ('IntersectionObserver' in window && !catalogBatchState.observer) {
@@ -2362,14 +2469,41 @@ function sortCatalog(criteria) {
     resetAndRenderCatalog();
 }
 
+let catalogSearchTimer = null;
+
 function searchCatalogProducts(query) {
-    const q = (query || '').toLowerCase().trim();
+    const q = (query || '').trim();
     const clearBtn = document.getElementById('catalog-search-clear');
     if (clearBtn) {
         clearBtn.classList.toggle('hidden', q.length === 0);
     }
-    catalogBatchState.searchQuery = q;
-    resetAndRenderCatalog();
+    catalogBatchState.searchQuery = q.toLowerCase();
+
+    if (catalogSearchTimer) clearTimeout(catalogSearchTimer);
+    catalogSearchTimer = setTimeout(async () => {
+        try {
+            const url = q ? `/mc-desk/api/products?q=${encodeURIComponent(q)}` : '/mc-desk/api/products';
+            const res = await fetch(url);
+            const json = await res.json();
+            if (json.status === 'success' && Array.isArray(json.data)) {
+                catalogBatchState.allProducts = json.data.map(p => ({
+                    id: p.id,
+                    slug: p.slug || '',
+                    name: p.name || '',
+                    desc: p.description || p.name || '',
+                    category: (p.category || 'cooking').toLowerCase(),
+                    price: parseFloat(p.price) || 0,
+                    rating: '5.0',
+                    tag: p.tag || '',
+                    image: p.image || 'images/product_bottle.webp',
+                    externalUrl: p.external_url || ''
+                }));
+                resetAndRenderCatalog();
+            }
+        } catch (err) {
+            console.error('Server search failed:', err);
+        }
+    }, 200);
 }
 
 function toggleCatalogFilters() {

@@ -65,6 +65,9 @@ class Database
             if (!in_array('click_count', $colNames, true)) {
                 $pdo->exec("ALTER TABLE products ADD COLUMN click_count INTEGER DEFAULT 0");
             }
+            if (!in_array('gallery', $colNames, true)) {
+                $pdo->exec("ALTER TABLE products ADD COLUMN gallery TEXT DEFAULT '[]'");
+            }
         } catch (\Throwable $e) {
             error_log('Migration Error (products): ' . $e->getMessage());
         }
@@ -130,15 +133,6 @@ class Database
         $defaultPasswordHash = password_hash('admin123', PASSWORD_BCRYPT, ['cost' => 12]);
 
         $schema = <<<SQL
-        CREATE TABLE IF NOT EXISTS document_types (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            code TEXT NOT NULL UNIQUE,
-            description TEXT,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        );
-
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
@@ -166,14 +160,7 @@ class Database
             updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
 
-        -- Document Types Seed Data
-        INSERT OR IGNORE INTO document_types (id, name, code, description) VALUES
-        (1, 'Aadhaar Card', 'AADHAAR', 'Government issued national identity card'),
-        (2, 'PAN Card', 'PAN', 'Income tax department permanent account number'),
-        (3, 'GST Registration Certificate', 'GST_CERT', 'Goods and services tax business certificate'),
-        (4, 'FSSAI License', 'FSSAI', 'Food safety authority compliance license');
-
-        -- Initial Product Showcase Catalog with Amazon Links
+        -- Initial Product Showcase Catalog
         INSERT OR IGNORE INTO products (id, name, slug, tag, category, price, image, description, external_url, platform_name, sort_order) VALUES
         (1, 'Millacoco 1 Ltr Kitchen Pouch', '1-ltr-kitchen-pouch', 'Spout Pouch', 'daily', 280.00, 'images/product_pouch.png', 'Easy-pour spout pack for cooking.', 'https://www.amazon.in/dp/B0DXXXXXX1', 'Amazon', 1),
         (2, 'Millacoco 1 Ltr Classic Bottle', '1-ltr-classic-bottle', 'Bestseller', 'daily', 290.00, 'images/product_bottle.png', 'Daily kitchen staple & massage oil.', 'https://www.amazon.in/dp/B0DXXXXXX2', 'Amazon', 2),

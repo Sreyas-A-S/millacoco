@@ -19,6 +19,12 @@ if ($uri !== '/' && file_exists($filePath) && !is_dir($filePath)) {
 // 3. Clean URL routing for storefront pages (no .html extensions required)
 $cleanPath = trim($uri, '/');
 
+// Support clean slug URLs for product detail pages (/product/<slug>)
+if (str_starts_with($cleanPath, 'product/')) {
+    require __DIR__ . '/product.html';
+    exit;
+}
+
 if ($cleanPath === '' || $cleanPath === 'index' || $cleanPath === 'index.html') {
     require __DIR__ . '/index.html';
     exit;

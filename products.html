@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>All Products &amp; Prices - Millacoco Pure Kerala Coconut Oil</title>
-    <meta name="description" content="Browse Millacoco pure Kerala coconut oil products: 1L Classic Bottle, 1L Kitchen Pouch, 5L Can, Duo Combo, and Cold-Pressed Virgin Hair Oil. Direct pricing & fast ordering.">
-    <meta name="keywords" content="buy kerala coconut oil, coconut oil price, millacoco 1L bottle, 5L coconut oil can, virgin coconut oil, kuttiyadi coconut oil online">
+    <meta name="description" content="Browse Milla Coco pure Kerala coconut oil products dried in our own electric dryer facility without smoke or chemical drying agents.">
+    <meta name="keywords" content="buy kerala coconut oil, coconut oil price, milla coco 1L bottle, 1L spout pouch, 500ml refill pouch, chathannoor kollam">
     <meta name="author" content="Millacoco">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <link rel="canonical" href="https://millacoco.in/products.html">
@@ -16,7 +16,7 @@
     <meta property="og:locale" content="en_IN">
     <meta property="og:url" content="https://millacoco.in/products.html">
     <meta property="og:title" content="All Products & Prices - Millacoco Pure Kerala Coconut Oil">
-    <meta property="og:description" content="Explore pure cooking and cosmetic coconut oils, pouch refills, and bulk cans crafted with GI-tagged Kuttiyadi copra.">
+    <meta property="og:description" content="Explore pure cooking and cosmetic coconut oils, pouch refills, and bulk cans crafted with quality Kerala coconuts.">
     <meta property="og:image" content="https://millacoco.in/images/product_bottle.jpg">
     <meta property="og:image:secure_url" content="https://millacoco.in/images/product_bottle.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -26,10 +26,11 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://millacoco.in/products.html">
     <meta name="twitter:title" content="All Products & Prices - Millacoco Pure Kerala Coconut Oil">
-    <meta name="twitter:description" content="Explore pure cooking and cosmetic coconut oils, pouch refills, and bulk cans crafted with GI-tagged Kuttiyadi copra.">
+    <meta name="twitter:description" content="Explore pure cooking and cosmetic coconut oils, pouch refills, and bulk cans crafted with quality Kerala coconuts.">
     <meta name="twitter:image" content="https://millacoco.in/images/product_bottle.jpg">
 
     <!-- iOS / Mobile Experience -->
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Millacoco">
@@ -63,7 +64,7 @@
           "@type": "Product",
           "position": 2,
           "name": "Millacoco 1 Ltr Classic Pure Coconut Oil Bottle",
-          "description": "Signature amber-toned bottle packed with 100% pure Kuttiyadi copra oil.",
+          "description": "Signature amber-toned bottle packed with 100% pure Kerala coconuts oil.",
           "image": "https://millacoco.in/images/product_bottle.webp",
           "brand": {
             "@type": "Brand",
@@ -99,7 +100,7 @@
           "@type": "Product",
           "position": 4,
           "name": "Millacoco Virgin Hair & Face Oil (200ml)",
-          "description": "Pure cold-pressed virgin coconut oil for hair growth and radiant skincare.",
+          "description": "Pure Kerala coconut oil dried in our own electric dryer facility without smoke or chemical drying agents.",
           "image": "https://millacoco.in/images/virgin_oil.webp",
           "brand": {
             "@type": "Brand",
@@ -126,9 +127,9 @@
     <!-- Tailwind CSS -->
     <script>(function(){const w=console.warn;console.warn=function(...a){if(typeof a[0]==="string"&&a[0].includes("cdn.tailwindcss.com"))return;w.apply(console,a);};})();</script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="script.min.js?v=7.0" defer></script>
+    <script src="script.js?v=7.8" defer></script>
     <!-- Custom Stylesheet -->
-    <link rel="stylesheet" href="style.min.css?v=4.0">
+    <link rel="stylesheet" href="style.min.css?v=4.8">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -252,308 +253,81 @@
         </header>
 
         <!-- TOOLBAR: SIDE-COLLAPSED FILTERS, EXPANDED SEARCH & SORT -->
-        <div class="mb-6 sm:mb-8 bg-white/85 backdrop-blur-md p-3 sm:p-4 rounded-3xl border border-white/90 shadow-sm space-y-3">
-            
-            <!-- Top Controls Row: Filter Toggle Button + Full-Width Search + Sort Dropdown -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                
-                <!-- Side-Collapse Filter Toggle Button -->
-                <button type="button" 
-                        id="catalog-filter-toggle-btn"
-                        onclick="toggleCatalogFilters()" 
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-[#611B10] text-[#D4A853] hover:bg-[#782315] hover:text-white transition shadow-xs shrink-0 active:scale-95"
-                        title="Toggle Category Filters">
-                    <i class="fa-solid fa-sliders text-xs"></i>
-                    <span class="hidden xs:inline">Filters</span>
-                    <span id="active-filter-badge" class="w-1.5 h-1.5 rounded-full bg-[#D4A853]"></span>
+        <div class="mb-6 flex flex-col lg:flex-row lg:items-center gap-2.5 sm:gap-3">
+            <!-- Category Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+                <button onclick="filterCatalog('all', this)" class="catalog-filter-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-[#611B10] text-[#D4A853] shadow-xs transition shrink-0">
+                    All
                 </button>
+                <button onclick="filterCatalog('cooking', this)" class="catalog-filter-btn px-3.5 py-2 rounded-full text-xs font-medium bg-white text-sage-800 hover:bg-sage-100 transition shadow-2xs shrink-0 border border-stone-200/70">
+                    Cooking
+                </button>
+                <button onclick="filterCatalog('wellness', this)" class="catalog-filter-btn px-3.5 py-2 rounded-full text-xs font-medium bg-white text-sage-800 hover:bg-sage-100 transition shadow-2xs shrink-0 border border-stone-200/70">
+                    Hair &amp; Skin
+                </button>
+                <button onclick="filterCatalog('bundles', this)" class="catalog-filter-btn px-3.5 py-2 rounded-full text-xs font-medium bg-white text-sage-800 hover:bg-sage-100 transition shadow-2xs shrink-0 border border-stone-200/70">
+                    Value Packs
+                </button>
+            </div>
 
-                <!-- Search Input with Maximized Space -->
-                <div class="relative flex-1 min-w-0">
+            <!-- Search + Sort -->
+            <div class="flex items-center gap-2 flex-1 min-w-0 lg:justify-end">
+                <div class="relative flex-1 min-w-0 lg:max-w-xs">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-sage-400 text-xs"></i>
-                    <input type="text" 
+                    <input type="text"
                            id="catalog-search-input"
-                           oninput="searchCatalogProducts(this.value)" 
-                           placeholder="Search pure coconut oil, sizes, bottles..." 
-                           class="w-full bg-white/95 border border-sage-200/90 rounded-full pl-9 pr-8 py-2 text-xs text-sage-900 placeholder-sage-400 focus:outline-none focus:ring-2 focus:ring-[#611B10]/20 focus:border-[#611B10] transition">
-                    <button type="button" 
-                            id="catalog-search-clear" 
-                            onclick="clearCatalogSearch()" 
-                            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-sage-400 hover:text-sage-700 text-xs p-1" 
+                           oninput="searchCatalogProducts(this.value)"
+                           placeholder="Search products..."
+                           class="w-full bg-white border border-sage-200/90 rounded-full pl-9 pr-8 py-2 text-xs text-sage-900 placeholder-sage-400 focus:outline-none focus:ring-2 focus:ring-[#611B10]/20 focus:border-[#611B10] transition">
+                    <button type="button"
+                            id="catalog-search-clear"
+                            onclick="clearCatalogSearch()"
+                            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-sage-400 hover:text-sage-700 text-xs p-1"
                             title="Clear search">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
 
-                <!-- Sort Dropdown -->
-                <div class="relative shrink-0">
-                    <select onchange="sortCatalog(this.value)" class="bg-white/95 border border-sage-200/90 rounded-full pl-3 pr-7 py-2 text-xs font-semibold text-sage-800 focus:outline-none focus:ring-2 focus:ring-[#611B10]/20 focus:border-[#611B10] cursor-pointer appearance-none transition shadow-2xs">
-                        <option value="featured">Sort: Featured</option>
-                        <option value="price-low">Price: Low to High</option>
-                        <option value="price-high">Price: High to Low</option>
-                        <option value="rating">Top Rated</option>
-                    </select>
-                    <i class="fa-solid fa-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-sage-500 pointer-events-none"></i>
+                <div class="relative shrink-0" id="custom-sort-wrap">
+                    <button type="button"
+                            id="custom-sort-btn"
+                            onclick="document.getElementById('custom-sort-menu').classList.toggle('hidden'); document.getElementById('custom-sort-chevron').classList.toggle('rotate-180');"
+                            class="inline-flex items-center gap-2 bg-white border border-sage-200/90 hover:border-[#D4A853] rounded-full px-3.5 py-2 text-xs font-semibold text-sage-800 shadow-2xs transition cursor-pointer">
+                        <span id="custom-sort-label">Featured</span>
+                        <i id="custom-sort-chevron" class="fa-solid fa-chevron-down text-[10px] text-[#611B10] transition-transform duration-200"></i>
+                    </button>
+                    <div id="custom-sort-menu" class="hidden absolute right-0 mt-2 w-44 bg-[#fffcf8] border border-[#D4A853]/30 rounded-2xl shadow-xl py-1.5 z-50 overflow-hidden">
+                        <button type="button" onclick="selectCustomSort('featured','Featured',this)" class="custom-sort-opt w-full text-left px-3.5 py-2 text-xs font-semibold text-[#D4A853] bg-[#611B10] transition">Featured</button>
+                        <button type="button" onclick="selectCustomSort('price-low','Price: Low–High',this)" class="custom-sort-opt w-full text-left px-3.5 py-2 text-xs font-medium text-sage-800 hover:bg-[#FAF5EC] hover:text-[#611B10] transition">Price: Low–High</button>
+                        <button type="button" onclick="selectCustomSort('price-high','Price: High–Low',this)" class="custom-sort-opt w-full text-left px-3.5 py-2 text-xs font-medium text-sage-800 hover:bg-[#FAF5EC] hover:text-[#611B10] transition">Price: High–Low</button>
+                        <button type="button" onclick="selectCustomSort('rating','Top Rated',this)" class="custom-sort-opt w-full text-left px-3.5 py-2 text-xs font-medium text-sage-800 hover:bg-[#FAF5EC] hover:text-[#611B10] transition">Top Rated</button>
+                    </div>
                 </div>
-
+                <script>
+                    function selectCustomSort(value, label, btn) {
+                        document.getElementById('custom-sort-label').textContent = label;
+                        document.querySelectorAll('.custom-sort-opt').forEach(el => {
+                            el.className = 'custom-sort-opt w-full text-left px-3.5 py-2 text-xs font-medium text-sage-800 hover:bg-[#FAF5EC] hover:text-[#611B10] transition';
+                        });
+                        btn.className = 'custom-sort-opt w-full text-left px-3.5 py-2 text-xs font-semibold text-[#D4A853] bg-[#611B10] transition';
+                        document.getElementById('custom-sort-menu').classList.add('hidden');
+                        document.getElementById('custom-sort-chevron').classList.remove('rotate-180');
+                        if (typeof sortCatalog === 'function') sortCatalog(value);
+                    }
+                    document.addEventListener('click', (e) => {
+                        const wrap = document.getElementById('custom-sort-wrap');
+                        if (wrap && !wrap.contains(e.target)) {
+                            document.getElementById('custom-sort-menu')?.classList.add('hidden');
+                            document.getElementById('custom-sort-chevron')?.classList.remove('rotate-180');
+                        }
+                    });
+                </script>
             </div>
-
-            <!-- Side-Collapsible Category Filter Pills Drawer (Smooth Slide/Collapse) -->
-            <div id="catalog-filters-drawer" class="overflow-hidden transition-all duration-300 max-h-48 opacity-100 pt-1 border-t border-stone-200/60">
-                <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1">
-                    <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider shrink-0 mr-1 hidden sm:inline">Categories:</span>
-                    <button onclick="filterCatalog('all', this)" class="catalog-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#611B10] text-[#D4A853] shadow-xs transition shrink-0">
-                        All Products (8)
-                    </button>
-                    <button onclick="filterCatalog('cooking', this)" class="catalog-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-sage-800 hover:bg-sage-100 transition shadow-2xs shrink-0 border border-stone-200/60">
-                        Culinary Cooking
-                    </button>
-                    <button onclick="filterCatalog('wellness', this)" class="catalog-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-sage-800 hover:bg-sage-100 transition shadow-2xs shrink-0 border border-stone-200/60">
-                        Hair & Skincare
-                    </button>
-                    <button onclick="filterCatalog('bundles', this)" class="catalog-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-sage-800 hover:bg-sage-100 transition shadow-2xs shrink-0 border border-stone-200/60">
-                        Value Packs & Cans
-                    </button>
-                </div>
-            </div>
-
         </div>
 
         <!-- PRODUCT CATALOG GRID -->
-        <div id="catalog-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 mb-16">
-
-            <!-- 1. 1L Kitchen Pouch -->
-            <div class="catalog-card product-card group bg-white/95 rounded-2xl sm:rounded-3xl p-1.5 sm:p-2.5 border border-stone-200/70 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-                 data-category="cooking" data-price="280" data-rating="4.9" data-title="Millacoco 1 Ltr Kitchen Pouch" data-desc="Easy-pour kitchen spout pack for daily cooking">
-                <div>
-                    <div class="relative w-full aspect-square bg-white rounded-xl sm:rounded-2xl overflow-hidden mb-1.5 sm:mb-2 flex items-center justify-center p-0 border border-stone-100">
-                        <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 bg-[#611B10] text-[#D4A853] text-[8px] sm:text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full z-10 shadow-sm max-w-[calc(100%-38px)] truncate leading-tight">
-                            SPOUT POUCH
-                        </span>
-                        <button onclick="toggleFavorite(event, 'Millacoco 1 Ltr Kitchen Pouch', 280, 'images/product_pouch.webp')" class="fav-btn-toggle absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 hover:bg-white text-sage-700 shadow-sm flex items-center justify-center transition hover:scale-105 active:scale-90 z-10" data-title="Millacoco 1 Ltr Kitchen Pouch" title="Save Favorite">
-                            <i class="fa-regular fa-heart text-[10px] sm:text-xs text-sage-400 group-hover:text-rose-500"></i>
-                        </button>
-                        <img src="images/product_pouch.webp" alt="Millacoco 1 Ltr Kitchen Pouch" class="product-card-img img-skeleton-pending w-full h-full object-contain" onload="this.classList.add('img-skeleton-loaded')" loading="lazy">
-                    </div>
-                    <div class="px-0.5">
-                        <div class="flex items-center space-x-1 text-[#D4A853] text-[10px] mb-1">
-                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                            <span class="text-sage-500 text-[10px] ml-1">(4.9)</span>
-                        </div>
-                        <h3 class="font-serif font-bold text-xs sm:text-base text-sage-900 leading-snug">1 Ltr Kitchen Pouch</h3>
-                        <p class="text-[10px] sm:text-xs text-sage-600 my-1 line-clamp-2">Easy-pour spout pack for mess-free daily cooking.</p>
-                        <p class="price-tag text-xs sm:text-sm font-bold text-[#611B10] mb-2.5 sm:mb-3">â‚¹280.00</p>
-                    </div>
-                </div>
-                <button onclick="redirectToPlatform('https://www.amazon.in/dp/B0DXXXXXX1')" class="w-full bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white text-[10px] sm:text-xs py-2 sm:py-2.5 rounded-full font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
-                    <span>Buy</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                </button>
-            </div>
-
-            <!-- 2. 1L Classic Bottle -->
-            <div class="catalog-card product-card group bg-white/95 rounded-2xl sm:rounded-3xl p-1.5 sm:p-2.5 border border-stone-200/70 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-                 data-category="cooking" data-price="290" data-rating="5.0" data-title="Millacoco 1 Ltr Classic Bottle" data-desc="Daily kitchen staple and body massage bottle">
-                <div>
-                    <div class="relative w-full aspect-square bg-white rounded-xl sm:rounded-2xl overflow-hidden mb-1.5 sm:mb-2 flex items-center justify-center p-0 border border-stone-100">
-                        <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 bg-ambergold-500 text-white text-[8px] sm:text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full z-10 shadow-sm max-w-[calc(100%-38px)] truncate leading-tight">
-                            BESTSELLER
-                        </span>
-                        <button onclick="toggleFavorite(event, 'Millacoco 1 Ltr Classic Bottle', 290, 'images/product_bottle.webp')" class="fav-btn-toggle absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 hover:bg-white text-sage-700 shadow-sm flex items-center justify-center transition hover:scale-105 active:scale-90 z-10" data-title="Millacoco 1 Ltr Classic Bottle" title="Save Favorite">
-                            <i class="fa-regular fa-heart text-[10px] sm:text-xs text-sage-400 group-hover:text-rose-500"></i>
-                        </button>
-                        <img src="images/product_bottle.webp" alt="Millacoco 1 Ltr Classic Bottle" class="product-card-img img-skeleton-pending w-full h-full object-contain" onload="this.classList.add('img-skeleton-loaded')" loading="lazy">
-                    </div>
-                    <div class="px-0.5">
-                        <div class="flex items-center space-x-1 text-[#D4A853] text-[10px] mb-1">
-                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                            <span class="text-sage-500 text-[10px] ml-1">(5.0)</span>
-                        </div>
-                        <h3 class="font-serif font-bold text-xs sm:text-base text-sage-900 leading-snug">1 Ltr Classic Bottle</h3>
-                        <p class="text-[10px] sm:text-xs text-sage-600 my-1 line-clamp-2">Daily kitchen staple & traditional Ayurvedic massage oil.</p>
-                        <p class="price-tag text-xs sm:text-sm font-bold text-[#611B10] mb-2.5 sm:mb-3">â‚¹290.00</p>
-                    </div>
-                </div>
-                <button onclick="redirectToPlatform('https://www.amazon.in/dp/B0DXXXXXX2')" class="w-full bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white text-[10px] sm:text-xs py-2 sm:py-2.5 rounded-full font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
-                    <span>Buy</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                </button>
-            </div>
-
-            <!-- 3. 2L Twin Pack -->
-            <div class="catalog-card product-card group bg-white/95 rounded-2xl sm:rounded-3xl p-1.5 sm:p-2.5 border border-stone-200/70 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-                 data-category="bundles" data-price="570" data-rating="4.8" data-title="Millacoco 2 Ltr Twin Pack" data-desc="Twin pack savings with two 1L bottles">
-                <div>
-                    <div class="relative w-full aspect-square bg-white rounded-xl sm:rounded-2xl overflow-hidden mb-1.5 sm:mb-2 flex items-center justify-center p-0 border border-stone-100">
-                        <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 bg-sage-800 text-white text-[8px] sm:text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full z-10 shadow-sm max-w-[calc(100%-38px)] truncate leading-tight">
-                            TWIN VALUE
-                        </span>
-                        <button onclick="toggleFavorite(event, 'Millacoco 2 Ltr Twin Pack (1L x 2)', 570, 'images/twin_pack.webp')" class="fav-btn-toggle absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 hover:bg-white text-sage-700 shadow-sm flex items-center justify-center transition hover:scale-105 active:scale-90 z-10" data-title="Millacoco 2 Ltr Twin Pack (1L x 2)" title="Save Favorite">
-                            <i class="fa-regular fa-heart text-[10px] sm:text-xs text-sage-400 group-hover:text-rose-500"></i>
-                        </button>
-                        <img src="images/twin_pack.webp" alt="Millacoco 2 Ltr Twin Pack" class="product-card-img img-skeleton-pending w-full h-full object-cover rounded-xl sm:rounded-2xl" onload="this.classList.add('img-skeleton-loaded')" loading="lazy">
-                    </div>
-                    <div class="px-0.5">
-                        <div class="flex items-center space-x-1 text-[#D4A853] text-[10px] mb-1">
-                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                            <span class="text-sage-500 text-[10px] ml-1">(4.8)</span>
-                        </div>
-                        <h3 class="font-serif font-bold text-xs sm:text-base text-sage-900 leading-snug">2 Ltr Twin Pack</h3>
-                        <p class="text-[10px] sm:text-xs text-sage-600 my-1 line-clamp-2">Two 1 Ltr Classic Bottles packed with extra savings.</p>
-                        <p class="price-tag text-xs sm:text-sm font-bold text-[#611B10] mb-2.5 sm:mb-3">â‚¹570.00</p>
-                    </div>
-                </div>
-                <button onclick="redirectToPlatform('https://www.amazon.in/dp/B0DXXXXXX3')" class="w-full bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white text-[10px] sm:text-xs py-2 sm:py-2.5 rounded-full font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
-                    <span>Buy</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                </button>
-            </div>
-
-            <!-- 4. 5L Heavy Can -->
-            <div class="catalog-card product-card group bg-white/95 rounded-2xl sm:rounded-3xl p-1.5 sm:p-2.5 border border-stone-200/70 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-                 data-category="bundles" data-price="1390" data-rating="4.9" data-title="Millacoco 5 Ltr Household Can" data-desc="Heavy-duty can for joint families and festive cooking">
-                <div>
-                    <div class="relative w-full aspect-square bg-white rounded-xl sm:rounded-2xl overflow-hidden mb-1.5 sm:mb-2 flex items-center justify-center p-0 border border-stone-100">
-                        <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 bg-emerald-700 text-white text-[8px] sm:text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full z-10 shadow-sm max-w-[calc(100%-38px)] truncate leading-tight">
-                            BULK SUPPLY
-                        </span>
-                        <button onclick="toggleFavorite(event, 'Millacoco 5 Ltr Household Can', 1390, 'images/can_5ltr.webp')" class="fav-btn-toggle absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 hover:bg-white text-sage-700 shadow-sm flex items-center justify-center transition hover:scale-105 active:scale-90 z-10" data-title="Millacoco 5 Ltr Household Can" title="Save Favorite">
-                            <i class="fa-regular fa-heart text-[10px] sm:text-xs text-sage-400 group-hover:text-rose-500"></i>
-                        </button>
-                        <img src="images/can_5ltr.webp" alt="Millacoco 5 Ltr Household Can" class="product-card-img img-skeleton-pending w-full h-full object-cover rounded-xl sm:rounded-2xl" onload="this.classList.add('img-skeleton-loaded')" loading="lazy">
-                    </div>
-                    <div class="px-0.5">
-                        <div class="flex items-center space-x-1 text-[#D4A853] text-[10px] mb-1">
-                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                            <span class="text-sage-500 text-[10px] ml-1">(4.9)</span>
-                        </div>
-                        <h3 class="font-serif font-bold text-xs sm:text-base text-sage-900 leading-snug">5 Ltr Household Can</h3>
-                        <p class="text-[10px] sm:text-xs text-sage-600 my-1 line-clamp-2">Direct mill supply in durable container for joint families.</p>
-                        <p class="price-tag text-xs sm:text-sm font-bold text-[#611B10] mb-2.5 sm:mb-3">â‚¹1,390.00</p>
-                    </div>
-                </div>
-                <button onclick="redirectToPlatform('https://www.amazon.in/dp/B0DXXXXXX4')" class="w-full bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white text-[10px] sm:text-xs py-2 sm:py-2.5 rounded-full font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
-                    <span>Buy</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                </button>
-            </div>
-
-            <!-- 5. Virgin Hair & Face Oil -->
-            <div class="catalog-card product-card group bg-white/95 rounded-2xl sm:rounded-3xl p-1.5 sm:p-2.5 border border-stone-200/70 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-                 data-category="wellness" data-price="320" data-rating="5.0" data-title="Millacoco Virgin Hair & Face Oil" data-desc="Deep scalp nourishment and anti-aging face glow">
-                <div>
-                    <div class="relative w-full aspect-square bg-white rounded-xl sm:rounded-2xl overflow-hidden mb-1.5 sm:mb-2 flex items-center justify-center p-0 border border-stone-100">
-                        <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 bg-rose-600 text-white text-[8px] sm:text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full z-10 shadow-sm max-w-[calc(100%-38px)] truncate leading-tight">
-                            WELLNESS
-                        </span>
-                        <button onclick="toggleFavorite(event, 'Millacoco Virgin Hair & Face Oil', 320, 'images/virgin_oil.webp')" class="fav-btn-toggle absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 hover:bg-white text-sage-700 shadow-sm flex items-center justify-center transition hover:scale-105 active:scale-90 z-10" data-title="Millacoco Virgin Hair & Face Oil" title="Save Favorite">
-                            <i class="fa-regular fa-heart text-[10px] sm:text-xs text-sage-400 group-hover:text-rose-500"></i>
-                        </button>
-                        <img src="images/virgin_oil.webp" alt="Millacoco Virgin Hair & Face Oil" class="product-card-img img-skeleton-pending w-full h-full object-cover rounded-xl sm:rounded-2xl" onload="this.classList.add('img-skeleton-loaded')" loading="lazy">
-                    </div>
-                    <div class="px-0.5">
-                        <div class="flex items-center space-x-1 text-[#D4A853] text-[10px] mb-1">
-                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                            <span class="text-sage-500 text-[10px] ml-1">(5.0)</span>
-                        </div>
-                        <h3 class="font-serif font-bold text-xs sm:text-base text-sage-900 leading-snug">Virgin Hair & Face Oil</h3>
-                        <p class="text-[10px] sm:text-xs text-sage-600 my-1 line-clamp-2">Deep scalp conditioning & youthful skin glow (250ml).</p>
-                        <p class="price-tag text-xs sm:text-sm font-bold text-[#611B10] mb-2.5 sm:mb-3">â‚¹320.00</p>
-                    </div>
-                </div>
-                <button onclick="redirectToPlatform('https://www.amazon.in/dp/B0DXXXXXX5')" class="w-full bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white text-[10px] sm:text-xs py-2 sm:py-2.5 rounded-full font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
-                    <span>Buy</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                </button>
-            </div>
-
-            <!-- 6. Kitchen & Wellness Duo Pack -->
-            <div class="catalog-card product-card group bg-white/95 rounded-2xl sm:rounded-3xl p-1.5 sm:p-2.5 border border-stone-200/70 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-                 data-category="bundles" data-price="590" data-rating="4.9" data-title="Millacoco Kitchen & Skincare Duo" data-desc="1L Classic Bottle + Virgin Hair Oil duo offer">
-                <div>
-                    <div class="relative w-full aspect-square bg-white rounded-xl sm:rounded-2xl overflow-hidden mb-1.5 sm:mb-2 flex items-center justify-center p-0 border border-stone-100">
-                        <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 bg-[#D4A853] text-[#611B10] text-[8px] sm:text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full z-10 shadow-sm max-w-[calc(100%-38px)] truncate leading-tight">
-                            COMBO OFFER
-                        </span>
-                        <button onclick="toggleFavorite(event, 'Millacoco Kitchen & Skincare Duo Pack', 590, 'images/combo_duo.webp')" class="fav-btn-toggle absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 hover:bg-white text-sage-700 shadow-sm flex items-center justify-center transition hover:scale-105 active:scale-90 z-10" data-title="Millacoco Kitchen & Skincare Duo Pack" title="Save Favorite">
-                            <i class="fa-regular fa-heart text-[10px] sm:text-xs text-sage-400 group-hover:text-rose-500"></i>
-                        </button>
-                        <img src="images/combo_duo.webp" alt="Millacoco Kitchen & Skincare Duo Pack" class="product-card-img img-skeleton-pending w-full h-full object-cover rounded-xl sm:rounded-2xl" onload="this.classList.add('img-skeleton-loaded')" loading="lazy">
-                    </div>
-                    <div class="px-0.5">
-                        <div class="flex items-center space-x-1 text-[#D4A853] text-[10px] mb-1">
-                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                            <span class="text-sage-500 text-[10px] ml-1">(4.9)</span>
-                        </div>
-                        <h3 class="font-serif font-bold text-xs sm:text-base text-sage-900 leading-snug">Kitchen & Wellness Duo</h3>
-                        <p class="text-[10px] sm:text-xs text-sage-600 my-1 line-clamp-2">1L Classic Cooking Oil + 250ml Virgin Scalp Oil combo.</p>
-                        <p class="price-tag text-xs sm:text-sm font-bold text-[#611B10] mb-2.5 sm:mb-3">â‚¹590.00</p>
-                    </div>
-                </div>
-                <button onclick="redirectToPlatform('https://www.amazon.in/dp/B0DXXXXXX6')" class="w-full bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white text-[10px] sm:text-xs py-2 sm:py-2.5 rounded-full font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
-                    <span>Buy</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                </button>
-            </div>
-
-            <!-- 7. 500ml Glass Jar -->
-            <div class="catalog-card product-card group bg-white/95 rounded-2xl sm:rounded-3xl p-1.5 sm:p-2.5 border border-stone-200/70 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-                 data-category="cooking" data-price="165" data-rating="4.8" data-title="Millacoco 500ml Kitchen Glass Jar" data-desc="Compact table and kitchen glass dispenser">
-                <div>
-                    <div class="relative w-full aspect-square bg-white rounded-xl sm:rounded-2xl overflow-hidden mb-1.5 sm:mb-2 flex items-center justify-center p-0 border border-stone-100">
-                        <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 bg-sage-700 text-white text-[8px] sm:text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full z-10 shadow-sm max-w-[calc(100%-38px)] truncate leading-tight">
-                            COMPACT
-                        </span>
-                        <button onclick="toggleFavorite(event, 'Millacoco 500ml Kitchen Glass Jar', 165, 'images/bottle_500ml.webp')" class="fav-btn-toggle absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 hover:bg-white text-sage-700 shadow-sm flex items-center justify-center transition hover:scale-105 active:scale-90 z-10" data-title="Millacoco 500ml Kitchen Glass Jar" title="Save Favorite">
-                            <i class="fa-regular fa-heart text-[10px] sm:text-xs text-sage-400 group-hover:text-rose-500"></i>
-                        </button>
-                        <img src="images/bottle_500ml.webp" alt="Millacoco 500ml Kitchen Glass Jar" class="product-card-img img-skeleton-pending w-full h-full object-cover rounded-xl sm:rounded-2xl" onload="this.classList.add('img-skeleton-loaded')" loading="lazy">
-                    </div>
-                    <div class="px-0.5">
-                        <div class="flex items-center space-x-1 text-[#D4A853] text-[10px] mb-1">
-                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                            <span class="text-sage-500 text-[10px] ml-1">(4.8)</span>
-                        </div>
-                        <h3 class="font-serif font-bold text-xs sm:text-base text-sage-900 leading-snug">500ml Glass Jar</h3>
-                        <p class="text-[10px] sm:text-xs text-sage-600 my-1 line-clamp-2">Compact table bottle with precision pouring nozzle.</p>
-                        <p class="price-tag text-xs sm:text-sm font-bold text-[#611B10] mb-2.5 sm:mb-3">â‚¹165.00</p>
-                    </div>
-                </div>
-                <button onclick="redirectToPlatform('https://www.amazon.in/dp/B0DXXXXXX7')" class="w-full bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white text-[10px] sm:text-xs py-2 sm:py-2.5 rounded-full font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
-                    <span>Buy</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                </button>
-            </div>
-
-            <!-- 8. 1L Heritage Flagship Bottle -->
-            <div class="catalog-card product-card group bg-white/95 rounded-2xl sm:rounded-3xl p-1.5 sm:p-2.5 border border-stone-200/70 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-                 data-category="cooking" data-price="340" data-rating="5.0" data-title="Millacoco Heritage Bottle (1L)" data-desc="Signature single-press wood expeller milled coconut oil">
-                <div>
-                    <div class="relative w-full aspect-square bg-white rounded-xl sm:rounded-2xl overflow-hidden mb-1.5 sm:mb-2 flex items-center justify-center p-0 border border-stone-100">
-                        <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 bg-[#1C3822] text-[#D4A853] text-[8px] sm:text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full z-10 shadow-sm border border-[#D4A853]/40 max-w-[calc(100%-38px)] truncate leading-tight">
-                            SIGNATURE
-                        </span>
-                        <button onclick="toggleFavorite(event, 'Millacoco Heritage Bottle (1L)', 340, 'images/bottle_1ltr.webp')" class="fav-btn-toggle absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 hover:bg-white text-sage-700 shadow-sm flex items-center justify-center transition hover:scale-105 active:scale-90 z-10" data-title="Millacoco Heritage Bottle (1L)" title="Save Favorite">
-                            <i class="fa-regular fa-heart text-[10px] sm:text-xs text-sage-400 group-hover:text-rose-500"></i>
-                        </button>
-                        <img src="images/bottle_1ltr.webp" alt="Millacoco Heritage Bottle (1L)" class="product-card-img img-skeleton-pending w-full h-full object-cover rounded-xl sm:rounded-2xl" onload="this.classList.add('img-skeleton-loaded')" loading="lazy">
-                    </div>
-                    <div class="px-0.5">
-                        <div class="flex items-center space-x-1 text-[#D4A853] text-[10px] mb-1">
-                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                            <span class="text-sage-500 text-[10px] ml-1">(5.0)</span>
-                        </div>
-                        <h3 class="font-serif font-bold text-xs sm:text-base text-sage-900 leading-snug">Heritage Flagship (1L)</h3>
-                        <p class="text-[10px] sm:text-xs text-sage-600 my-1 line-clamp-2">Authentic wood expeller milled oil in premium glass bottle.</p>
-                        <p class="price-tag text-xs sm:text-sm font-bold text-[#611B10] mb-2.5 sm:mb-3">â‚¹340.00</p>
-                    </div>
-                </div>
-                <button onclick="redirectToPlatform('https://www.amazon.in/dp/B0DXXXXXX8')" class="w-full bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white text-[10px] sm:text-xs py-2 sm:py-2.5 rounded-full font-bold transition shadow-sm active:scale-95 flex items-center justify-center gap-1.5">
-                    <span>Buy</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                </button>
-            </div>
-
+        <div id="catalog-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5 mb-16">
+            <!-- Products loaded dynamically from /mc-desk/api/products -->
         </div>
 
         <!-- Infinite Scroll Sentinel & Batch Loading Indicator -->
@@ -586,7 +360,7 @@
         </div>
 
         <!-- Direct WhatsApp Bulk Assistance Callout (Full-Bleed Edge-to-Edge with Atmospheric Estate Imagery) -->
-        <section class="w-screen relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] mb-0 rounded-none py-14 sm:py-20 px-4 sm:px-8 lg:px-16 border-t border-[#D4A853]/40 shadow-2xl relative overflow-hidden bg-[#0D2012]">
+        <section class="w-screen relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] mb-0 rounded-none py-8 sm:py-10 px-4 sm:px-8 lg:px-16 border-t border-[#D4A853]/40 shadow-2xl relative overflow-hidden bg-[#0D2012]" style="margin-bottom: -2rem;">
             <!-- Photographic Estate Background with Deep Forest & Gold Gradient Overlay -->
             <div class="absolute inset-0 z-0 bg-cover bg-center opacity-30 transform scale-105" style="background-image: url('images/hero_slide_harvest.webp');"></div>
             <div class="absolute inset-0 z-[1] bg-gradient-to-r from-[#0A1A0F]/95 via-[#0E2314]/90 to-[#142E1C]/80"></div>
@@ -598,49 +372,26 @@
             <div class="absolute -right-20 -top-20 w-96 h-96 rounded-full bg-[#D4A853]/25 blur-3xl pointer-events-none z-[2]"></div>
             <div class="absolute left-1/3 -bottom-20 w-80 h-80 rounded-full bg-[#2D6A4F]/30 blur-3xl pointer-events-none z-[2]"></div>
 
-            <div class="max-w-[1440px] mx-auto relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-                <div class="space-y-3.5 max-w-2xl">
-                    <div class="inline-flex items-center space-x-2 text-[10px] sm:text-xs tracking-widest text-[#D4A853] font-bold uppercase bg-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#D4A853]/40 shadow-xs">
-                        <i class="fa-solid fa-industry text-[11px]"></i>
-                        <span>WHOLESALE &amp; BUSINESS PARTNERSHIPS</span>
-                    </div>
-
-                    <h3 class="font-serif text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white">
+            <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div class="space-y-2 max-w-xl">
+                    <h3 class="font-serif text-xl sm:text-2xl lg:text-3xl font-bold text-white">
                         Wholesale &amp; <span class="text-[#D4A853]">Business Partnerships</span>
                     </h3>
-
-                    <p class="text-xs sm:text-sm text-stone-200/90 leading-relaxed font-medium">
-                        Building strong business relationships through reliable product supply, flexible packaging solutions, and dedicated support for retailers, distributors, and commercial customers. Milla Coco is focused on developing a range of quality coconut-based products and essential food products to serve households, retailers, and business partners.
+                    <p class="text-xs sm:text-sm text-stone-200/90 leading-relaxed">
+                        Reliable supply, flexible packaging, and dedicated support for retailers, distributors, and commercial partners.
                     </p>
-
-                    <!-- Trust Micro-Pills -->
-                    <div class="flex flex-wrap items-center gap-2.5 pt-1 text-[11px] text-stone-200">
-                        <span class="inline-flex items-center gap-1.5 bg-black/30 backdrop-blur-xs px-3 py-1 rounded-full border border-white/10">
-                            <i class="fa-solid fa-tags text-[#D4A853]"></i>
-                            <span>Tiered Mill Pricing</span>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 bg-black/30 backdrop-blur-xs px-3 py-1 rounded-full border border-white/10">
-                            <i class="fa-solid fa-box-open text-[#D4A853]"></i>
-                            <span>Food-Grade Sealed Steel Tins</span>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 bg-black/30 backdrop-blur-xs px-3 py-1 rounded-full border border-white/10">
-                            <i class="fa-solid fa-truck-fast text-[#D4A853]"></i>
-                            <span>Direct Dispatch from Kozhikode</span>
-                        </span>
-                    </div>
                 </div>
 
-                <!-- Call-to-Action Action Buttons -->
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 w-full sm:w-auto">
-                    <a href="https://wa.me/918089757815?text=Hello%20Millacoco!%20I'm%20interested%20in%20bulk%20supply%20and%2015L%20commercial%20tins.%20Could%20you%20please%20share%20institutional%20pricing?" 
-                       target="_blank" 
-                       rel="noopener noreferrer" 
-                       class="inline-flex items-center justify-center space-x-2.5 bg-gradient-to-r from-[#D4A853] via-[#e2bb6a] to-[#c29643] hover:brightness-110 text-[#2B1006] px-7 py-3.5 rounded-full text-xs sm:text-sm font-extrabold transition-all duration-300 shadow-xl transform hover:-translate-y-0.5 active:scale-95 border border-[#FFE29A]/50">
-                        <i class="fa-brands fa-whatsapp text-lg text-[#142E1C]"></i>
-                        <span>Talk to Milling Desk</span>
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <a href="https://wa.me/918089757815?text=Hello%20Milla%20Coco!%20I'm%20interested%20in%20wholesale%20and%20bulk%20supply."
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="inline-flex items-center space-x-2 bg-[#D4A853] hover:brightness-110 text-[#2B1006] px-6 py-3 rounded-full text-xs sm:text-sm font-bold transition shadow-md active:scale-95">
+                        <i class="fa-brands fa-whatsapp text-base text-[#142E1C]"></i>
+                        <span>WhatsApp Us</span>
                     </a>
-                    <a href="tel:+918089757815" 
-                       class="inline-flex items-center justify-center space-x-2 bg-white/10 hover:bg-white/20 text-white px-5 py-3.5 rounded-full text-xs sm:text-sm font-semibold transition border border-white/20 active:scale-95">
+                    <a href="tel:+918089757815"
+                       class="inline-flex items-center space-x-2 bg-white/10 hover:bg-white/20 text-white px-5 py-3 rounded-full text-xs sm:text-sm font-semibold transition border border-white/20 active:scale-95">
                         <i class="fa-solid fa-phone text-xs text-[#D4A853]"></i>
                         <span>+91 80897 57815</span>
                     </a>
@@ -715,7 +466,7 @@
                 <!-- Official Address & Mill Info -->
                 <div class="lg:col-span-5 space-y-4 text-left">
                     <div class="flex items-center space-x-3.5">
-                        <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 p-1.5 flex items-center justify-center shrink-0 shadow-inner">
+                        <div class="w-12 h-12 rounded-2xl bg-[#FAF5EC] border border-[#D4A853]/50 p-1.5 flex items-center justify-center shrink-0 shadow-md">
                             <img src="images/logo_gold.webp" alt="Millacoco Logo" class="w-full h-full object-contain">
                         </div>
                         <div>
@@ -758,10 +509,10 @@
                 <div class="lg:col-span-3 space-y-3 text-xs pt-2 sm:pt-0">
                     <h4 class="font-bold text-[#D4A853] tracking-widest uppercase text-[11px]">Navigation</h4>
                     <ul class="space-y-2.5 text-sage-300">
-                        <li><a href="/" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#D4A853]/60 text-[8px]">â€¢</span> Home</a></li>
-                        <li><a href="/products" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#D4A853]/60 text-[8px]">â€¢</span> Shop Products</a></li>
-                        <li><a href="/#bestsellers" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#D4A853]/60 text-[8px]">â€¢</span> Combo Deals</a></li>
-                        <li><a href="/#reviews" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#D4A853]/60 text-[8px]">â€¢</span> Customer Reviews</a></li>
+                        <li><a href="/" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#D4A853]/60 text-[8px]">&bull;</span> Home</a></li>
+                        <li><a href="/products" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#D4A853]/60 text-[8px]">&bull;</span> Shop Products</a></li>
+                        <li><a href="/#bestsellers" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#D4A853]/60 text-[8px]">&bull;</span> Combo Deals</a></li>
+                        <li><a href="/#reviews" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#D4A853]/60 text-[8px]">&bull;</span> Customer Reviews</a></li>
                     </ul>
                 </div>
 
@@ -781,7 +532,7 @@
 
             <!-- Copyright & Safe Area for Mobile FAB -->
             <div class="pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-center sm:text-left text-[11px] text-sage-400">
-                <p>&copy; 2026 Millacoco Coconut Oil (Puthalampurath Oil Mill). All rights reserved.</p>
+                <p>&copy; 2026 Millacoco Coconut Oil. All rights reserved.</p>
                 <p class="text-sage-400/90">Meenad East, Chathannoor PO, Kollam, Kerala 691572</p>
             </div>
         </div>
@@ -841,7 +592,7 @@
                     </div>
                     <div>
                         <h3 class="font-serif text-xl font-bold text-[#611B10]">Express Shipping</h3>
-                        <p class="text-[11px] text-[#7A6B5D]">Direct Dispatch from Kuttiyadi Mill, Kozhikode</p>
+                        <p class="text-[11px] text-[#7A6B5D]">Direct Dispatch from Chathannoor, Kollam</p>
                     </div>
                 </div>
                 <button onclick="closePolicyModal('shipping')" class="text-[#7A6B5D] hover:text-[#611B10] text-xl p-2 rounded-full transition" title="Close">
@@ -855,9 +606,9 @@
                         <i class="fa-solid fa-clock text-[#D4A853]"></i> Delivery Timelines
                     </h4>
                     <ul class="space-y-1.5 text-xs text-[#5D5046]">
-                        <li>â€¢ <strong>Kerala & South India:</strong> 1 to 2 business days.</li>
-                        <li>â€¢ <strong>Metro Cities (Mumbai, Delhi, Bangalore):</strong> 2 to 3 business days.</li>
-                        <li>â€¢ <strong>Rest of India:</strong> 3 to 5 business days with direct speed courier tracking.</li>
+                        <li>&bull; <strong>Kerala & South India:</strong> 1 to 2 business days.</li>
+                        <li>&bull; <strong>Metro Cities (Mumbai, Delhi, Bangalore):</strong> 2 to 3 business days.</li>
+                        <li>&bull; <strong>Rest of India:</strong> 3 to 5 business days with direct speed courier tracking.</li>
                     </ul>
                 </div>
 
@@ -872,7 +623,7 @@
                     <h4 class="font-bold text-[#611B10] text-sm mb-1.5 flex items-center gap-2">
                         <i class="fa-brands fa-whatsapp text-emerald-600"></i> Live WhatsApp Tracking
                     </h4>
-                    <p>Once dispatched from our mill in Kozhikode, tracking links and courier details are delivered straight to your WhatsApp.</p>
+                    <p>Once dispatched from our facility in Chathannoor, Kollam, tracking links and courier details are delivered straight to your WhatsApp.</p>
                 </div>
             </div>
 
@@ -896,7 +647,7 @@
                     </div>
                     <div>
                         <h3 class="font-serif text-xl font-bold text-[#611B10]">Terms & Purity Guarantee</h3>
-                        <p class="text-[11px] text-[#7A6B5D]">Puthalampurath Oil Mill â€¢ Kozhikode</p>
+                        <p class="text-[11px] text-[#7A6B5D]">Milla Coco &bull; Chathannoor, Kollam</p>
                     </div>
                 </div>
                 <button onclick="closePolicyModal('terms')" class="text-[#7A6B5D] hover:text-[#611B10] text-xl p-2 rounded-full transition" title="Close">
@@ -909,7 +660,7 @@
                     <h4 class="font-bold text-[#611B10] text-sm mb-1.5 flex items-center gap-2">
                         <i class="fa-solid fa-certificate text-[#D4A853]"></i> 100% Purity & Single-Press Standard
                     </h4>
-                    <p>Millacoco coconut oil is extracted exclusively from sun-dried Kuttiyadi copra. We guarantee zero mineral oil, zero preservatives, zero liquid paraffin, and zero heat/chemical refining.</p>
+                    <p>Millacoco coconut oil is processed from quality Kerala coconuts dried in our own electric dryer facility without smoke or chemical drying agents. We guarantee zero mineral oil, zero preservatives, zero liquid paraffin, and zero heat/chemical refining.</p>
                 </div>
 
                 <div class="bg-white/90 p-4 rounded-2xl border border-[#D4A853]/20 shadow-xs">

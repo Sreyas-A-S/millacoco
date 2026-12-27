@@ -37,18 +37,62 @@ class ProductController
      */
     public function getPublicProducts(Request $request, Response $response): Response
     {
-        $stmt = $this->db->query(
-            "SELECT id, name, slug, tag, category, price, discounted_from, image, external_url, platform_name, is_active, COALESCE(click_count, 0) AS click_count 
-             FROM products 
-             WHERE is_active = 1 
-             ORDER BY sort_order ASC, id ASC"
-        );
+        $queryParams = $request->getQueryParams();
+        $q = trim((string)($queryParams['q'] ?? ''));
+        $page = max(1, (int)($queryParams['page'] ?? 0));
+        $limit = isset($queryParams['limit']) ? min(100, max(1, (int)$queryParams['limit'])) : 0;
+
+        $where = 'WHERE is_active = 1';
+        $params = [];
+        if ($q !== '') {
+            $like = '%' . $q . '%';
+            $where .= ' AND (name LIKE :q1 OR description LIKE :q2 OR tag LIKE :q3 OR category LIKE :q4)';
+            $params = [':q1' => $like, ':q2' => $like, ':q3' => $like, ':q4' => $like];
+        }
+
+        // Count total matching products for pagination metadata
+        $countStmt = $this->db->prepare("SELECT COUNT(*) FROM products {$where}");
+        $countStmt->execute($params);
+        $total = (int)$countStmt->fetchColumn();
+
+        $sql = "SELECT id, name, slug, tag, category, price, discounted_from, image, COALESCE(gallery, '[]') AS gallery, description, external_url, platform_name, is_active, COALESCE(click_count, 0) AS click_count
+                FROM products {$where}
+                ORDER BY sort_order ASC, id ASC";
+
+        if ($limit > 0) {
+            $offset = ($page - 1) * $limit;
+            $sql .= ' LIMIT :limit OFFSET :offset';
+        }
+
+        $stmt = $this->db->prepare($sql);
+        foreach ($params as $k => $v) {
+            $stmt->bindValue($k, $v, PDO::PARAM_STR);
+        }
+        if ($limit > 0) {
+            $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+            $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        }
+        $stmt->execute();
         $products = $stmt->fetchAll();
 
-        $response->getBody()->write(json_encode([
+        foreach ($products as &$p) {
+            $decoded = json_decode((string)($p['gallery'] ?? '[]'), true);
+            $p['gallery'] = is_array($decoded) && count($decoded) > 0 ? $decoded : [];
+        }
+        unset($p);
+
+        $payload = [
             'status' => 'success',
-            'data' => $products
-        ]));
+            'data' => $products,
+            'pagination' => [
+                'total' => $total,
+                'page' => $page,
+                'limit' => $limit > 0 ? $limit : $total,
+                'total_pages' => $limit > 0 ? (int)ceil($total / $limit) : 1,
+            ]
+        ];
+
+        $response->getBody()->write(json_encode($payload));
 
         return $response->withHeader('Content-Type', 'application/json');
     }
@@ -111,8 +155,10 @@ class ProductController
         // Build Products Rows & Mobile Cards
         $productRowsHtml = '';
         $productCardsHtml = '';
+        $slNo = 1;
         foreach ($products as $p) {
             $id = (int)$p['id'];
+            $displaySl = $slNo++;
             $name = htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8');
             $img = htmlspecialchars($p['image'], ENT_QUOTES, 'UTF-8');
             $tag = htmlspecialchars($p['tag'] ?? 'Bestseller', ENT_QUOTES, 'UTF-8');
@@ -131,10 +177,10 @@ class ProductController
             // Desktop Table Row
             $productRowsHtml .= <<<HTML
             <tr class="hover:bg-amber-50/40 transition searchable-product-row" data-search="{$name} {$tag} {$id} {$p['category']}">
-                <td class="py-3 px-4 font-mono font-bold text-stone-600">#{$id}</td>
+                <td class="py-3 px-4 font-mono font-bold text-stone-600">{$displaySl}</td>
                 <td class="py-3 px-4">
                     <div class="flex items-center space-x-3">
-                        <img src="/{$img}" alt="{$name}" class="w-10 h-10 object-contain rounded-xl bg-stone-50 border border-[#D4A853]/20 p-1">
+                        <img src="/{$img}" alt="{$name}" class="w-16 h-16 object-cover rounded-xl bg-stone-50 border border-[#D4A853]/30 shadow-xs shrink-0">
                         <div>
                             <div class="font-bold text-[#611B10] text-xs">{$name}</div>
                             <span class="text-[9px] font-semibold bg-stone-100 text-stone-600 px-1.5 py-0.5 rounded">{$tag}</span>
@@ -157,38 +203,44 @@ class ProductController
             </tr>
 HTML;
 
-            // Mobile Card View
+            // Vertical Storefront-Style Tile / Mobile Card
             $productCardsHtml .= <<<HTML
-            <div class="bg-white rounded-2xl border border-stone-200/80 p-3.5 shadow-2xs space-y-3 searchable-product-card" data-search="{$name} {$tag} {$id} {$p['category']}">
-                <div class="flex items-start gap-3">
-                    <img src="/{$img}" alt="{$name}" class="w-14 h-14 object-contain rounded-xl bg-stone-50 border border-stone-200 p-1 shrink-0">
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-[10px] font-mono text-stone-400 font-bold">#{$id}</span>
-                            <span class="text-[9px] font-semibold bg-[#FAF5EC] text-[#611B10] border border-[#D4A853]/40 px-2 py-0.5 rounded-full truncate">{$tag}</span>
-                        </div>
-                        <h4 class="font-bold text-[#611B10] text-xs leading-snug truncate mt-0.5">{$name}</h4>
-                        <div class="flex items-baseline gap-2 mt-1">
-                            <span class="font-bold text-sm text-stone-900">₹{$price}</span>
-                            <span class="text-[10px] text-stone-400 line-through">{$beforePriceFmt}</span>
+            <div class="bg-[#fffcf8] rounded-2xl border border-[#D4A853]/25 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col justify-between searchable-product-card group" data-search="{$name} {$tag} {$displaySl} {$p['category']}">
+                <div>
+                    <div class="relative aspect-square bg-stone-50 overflow-hidden">
+                        <span class="absolute top-2.5 left-2.5 z-10 bg-white/90 text-[#611B10] font-mono font-bold text-[10px] px-2 py-0.5 rounded-full shadow-xs">#{$displaySl}</span>
+                        <span class="absolute top-2.5 right-2.5 z-10 bg-[#611B10] text-[#D4A853] text-[9px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-xs">{$tag}</span>
+                        <img src="/{$img}" alt="{$name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#fffcf8] to-transparent pointer-events-none"></div>
+                    </div>
+                    <div class="p-3.5 pt-1 space-y-2">
+                        <h4 class="font-serif font-bold text-[#611B10] text-sm leading-snug line-clamp-2 min-h-[2.4rem]">{$name}</h4>
+                        <div class="flex items-baseline gap-2">
+                            <span class="font-bold text-base text-[#611B10]">₹{$price}</span>
+                            <span class="text-[11px] text-stone-400 line-through">{$beforePriceFmt}</span>
                         </div>
                     </div>
                 </div>
-                <div class="text-[11px] font-mono bg-stone-50 px-2.5 py-1.5 rounded-lg border border-stone-100 truncate text-stone-500">
-                    <i class="fa-solid fa-link text-[#D4A853] mr-1"></i> <a href="{$url}" target="_blank" class="hover:underline text-sky-700">{$url}</a>
+                <div class="px-3.5 pb-3.5 pt-1 space-y-2">
+                    <a href="{$url}" target="_blank" class="flex items-center gap-1.5 text-[10px] font-mono bg-stone-50 hover:bg-stone-100 px-2.5 py-1.5 rounded-lg border border-stone-200/70 truncate text-sky-700 transition">
+                        <i class="fa-solid fa-link text-[#D4A853] shrink-0"></i>
+                        <span class="truncate">{$url}</span>
+                    </a>
+                    <button onclick='openEditModal({$id}, {$nameJs}, {$p['price']}, {$beforePrice}, {$tagJs}, {$catJs}, {$imgJs}, {$urlJs}, {$descJs})' class="w-full py-2 bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center justify-center gap-1.5 active:scale-98">
+                        <i class="fa-solid fa-pen-to-square text-[11px]"></i>
+                        <span>Edit Product</span>
+                    </button>
                 </div>
-                <button onclick='openEditModal({$id}, {$nameJs}, {$p['price']}, {$beforePrice}, {$tagJs}, {$catJs}, {$imgJs}, {$urlJs}, {$descJs})' class="w-full py-2 bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center justify-center gap-1.5 active:scale-98">
-                    <i class="fa-solid fa-pen-to-square text-[11px]"></i>
-                    <span>Edit Product</span>
-                </button>
             </div>
 HTML;
         }
 
         // Build Flagship Showcase Cards
         $flagshipHtml = '';
+        $fsSl = 1;
         foreach ($flagshipSlides as $fs) {
             $fsId = (int)$fs['id'];
+            $displayFsSl = $fsSl++;
             $fsIndex = (int)$fs['slide_index'];
             $fsTab = htmlspecialchars($fs['tab_label'] ?? '', ENT_QUOTES, 'UTF-8');
             $fsScript = htmlspecialchars($fs['script_accent'] ?? '', ENT_QUOTES, 'UTF-8');
@@ -232,7 +284,7 @@ HTML;
                     </div>
                 </div>
                 <div class="flex items-center justify-end">
-                    <span class="text-[11px] font-mono text-stone-400">ID: {$fsId}</span>
+                    <span class="text-[11px] font-mono text-stone-400">SL #{$displayFsSl}</span>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick='openEditFlagshipModal({$fsId}, {$fsTitleJs}, {$fsSubtitleJs}, {$fsScriptJs}, {$fsTabJs}, {$fsDescJs}, {$fsRawPrice}, {$fsImgJs}, {$fsUrlJs})' class="px-3.5 py-1.5 rounded-xl bg-stone-100 hover:bg-[#611B10] text-stone-700 hover:text-white font-bold text-xs transition flex items-center gap-1.5">
                             <i class="fa-solid fa-pen-to-square text-[11px]"></i>
@@ -426,6 +478,8 @@ HTML;
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
     <style>
@@ -436,6 +490,14 @@ HTML;
             color: #D4A853;
             box-shadow: 0 4px 12px rgba(97, 27, 16, 0.15);
         }
+        /* Sleek thin scrollbars for modals and tables */
+        .ql-toolbar.ql-snow { border-radius: 0.75rem 0.75rem 0 0; border-color: #e7e5e4; background: #faf5ec; }
+        .ql-container.ql-snow { border-radius: 0 0 0.75rem 0.75rem; border-color: #e7e5e4; min-height: 110px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.875rem; }
+        * { scrollbar-width: thin; scrollbar-color: rgba(212,168,83,0.45) transparent; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(212,168,83,0.45); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(97,27,16,0.55); }
     </style>
 </head>
 <body class="text-[#3a0e07] flex flex-col md:flex-row min-h-screen">
@@ -443,7 +505,7 @@ HTML;
     <!-- Mobile Top Header Bar -->
     <div class="md:hidden bg-[#611B10] text-[#FAF5EC] px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-40">
         <div class="flex items-center space-x-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#1C3822] border border-[#D4A853]/40 flex items-center justify-center p-1">
+            <div class="w-8 h-8 rounded-xl bg-[#FAF5EC] border border-[#D4A853]/60 flex items-center justify-center p-1">
                 <img src="/images/logo_gold.webp" alt="Logo" class="w-full h-full object-contain">
             </div>
             <span class="font-serif font-bold text-sm tracking-wider text-white">MILLACOCO</span>
@@ -462,7 +524,7 @@ HTML;
             <!-- Brand Badge -->
             <div class="p-6 border-b border-[#D4A853]/20 flex items-center justify-between">
                 <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#1C3822] border border-[#D4A853]/40 flex items-center justify-center p-1.5 shadow">
+                    <div class="w-10 h-10 rounded-xl bg-[#FAF5EC] border border-[#D4A853]/60 flex items-center justify-center p-1.5 shadow">
                         <img src="/images/logo_gold.webp" alt="Logo" class="w-full h-full object-contain">
                     </div>
                     <div>
@@ -551,12 +613,22 @@ HTML;
                         </button>
                     </div>
                 </div>
-                <!-- Desktop Table View (Hidden on mobile) -->
-                <div class="hidden sm:block overflow-x-auto -mx-4 sm:mx-0">
+                <!-- Desktop View Switcher (Table / Tiles) -->
+                <div class="hidden sm:flex items-center justify-end gap-1 mb-3">
+                    <button type="button" id="view-btn-table" onclick="setCatalogView('table')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#611B10] text-[#D4A853] transition">
+                        <i class="fa-solid fa-table-list"></i><span>Table</span>
+                    </button>
+                    <button type="button" id="view-btn-tiles" onclick="setCatalogView('tiles')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition">
+                        <i class="fa-solid fa-grip"></i><span>Tiles</span>
+                    </button>
+                </div>
+
+                <!-- Desktop Table View -->
+                <div id="products-table-wrap" class="hidden sm:block overflow-x-auto -mx-4 sm:mx-0">
                     <table class="w-full text-left text-xs min-w-[650px] sm:min-w-full">
                         <thead>
                             <tr class="border-b border-[#D4A853]/20 text-[#611B10]/60 font-bold uppercase tracking-wider text-[10px]">
-                                <th class="py-3 px-4">ID</th>
+                                <th class="py-3 px-4">SL No.</th>
                                 <th class="py-3 px-4">Product Name</th>
                                 <th class="py-3 px-4">Price</th>
                                 <th class="py-3 px-4">Marketplace URL</th>
@@ -569,10 +641,37 @@ HTML;
                     </table>
                 </div>
 
-                <!-- Mobile Responsive Cards View (Shown only on mobile) -->
-                <div class="sm:hidden grid grid-cols-1 gap-3" id="products-cards-body">
+                <!-- Tiles / Mobile Cards View -->
+                <div id="products-tiles-wrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:hidden" id="products-cards-body">
                     {$productCardsHtml}
                 </div>
+                <script>
+                    function setCatalogView(mode) {
+                        const tableWrap = document.getElementById('products-table-wrap');
+                        const tilesWrap = document.getElementById('products-tiles-wrap');
+                        const btnTable = document.getElementById('view-btn-table');
+                        const btnTiles = document.getElementById('view-btn-tiles');
+                        if (!tableWrap || !tilesWrap) return;
+                        const activeCls = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#611B10] text-[#D4A853] transition';
+                        const idleCls = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition';
+                        if (mode === 'tiles') {
+                            tableWrap.classList.remove('sm:block');
+                            tilesWrap.classList.remove('sm:hidden');
+                            if (btnTiles) btnTiles.className = activeCls;
+                            if (btnTable) btnTable.className = idleCls;
+                        } else {
+                            tableWrap.classList.add('sm:block');
+                            tilesWrap.classList.add('sm:hidden');
+                            if (btnTable) btnTable.className = activeCls;
+                            if (btnTiles) btnTiles.className = idleCls;
+                        }
+                        try { localStorage.setItem('mc_catalog_view', mode); } catch (_) {}
+                    }
+                    document.addEventListener('DOMContentLoaded', () => {
+                        const saved = localStorage.getItem('mc_catalog_view') || 'tiles';
+                        setCatalogView(saved);
+                    });
+                </script>
             </div>
         </div>
 
@@ -652,7 +751,7 @@ HTML;
                     <table class="w-full text-left text-xs min-w-[600px] sm:min-w-full">
                         <thead>
                             <tr class="border-b border-[#D4A853]/20 text-[#611B10]/60 font-bold uppercase tracking-wider text-[10px]">
-                                <th class="py-3 px-4">ID</th>
+                                <th class="py-3 px-4">SL No.</th>
                                 <th class="py-3 px-4">Author</th>
                                 <th class="py-3 px-4">Rating</th>
                                 <th class="py-3 px-4">Quote</th>
@@ -716,14 +815,18 @@ HTML;
                 
                 <!-- Destination Purchase URL -->
                 <div>
-                    <label class="block font-bold text-stone-700 mb-1">Destination Purchase URL (Amazon, Meesho, etc.)</label>
+                    <label class="block font-bold text-stone-700 mb-1">Destination Purchase URL</label>
                     <input type="url" id="add-p-url" required placeholder="https://www.amazon.in/dp/..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
                 </div>
 
                 <!-- Live Image Preview & Choice Box -->
                 <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 flex items-center gap-4">
                     <div class="relative w-16 h-16 rounded-xl bg-white border border-stone-300 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
-                        <img id="add-p-preview-img" src="/images/product_bottle.webp" alt="Preview" class="w-full h-full object-contain">
+                        <img id="add-p-preview-img" src="" alt="Preview" class="hidden w-full h-full object-cover">
+                        <span id="add-p-preview-empty" class="text-stone-300 text-xl"><i class="fa-regular fa-image"></i></span>
+                        <button type="button" id="add-p-remove-btn" onclick="clearProductImage('add')" title="Remove photo" class="hidden absolute top-1 right-1 z-10 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[9px] flex items-center justify-center shadow-md transition">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
                     </div>
                     <div class="flex-1 space-y-1.5">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">Product Photo Selection</span>
@@ -735,13 +838,13 @@ HTML;
                             </label>
                             <span id="add-p-source-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 font-medium">Ready</span>
                         </div>
-                        <input type="hidden" id="add-p-image" value="images/product_bottle.webp">
+                        <input type="hidden" id="add-p-image" value="">
                     </div>
                 </div>
 
                 <div>
                     <label class="block font-bold text-stone-700 mb-1">Product Title</label>
-                    <input type="text" id="add-p-name" required placeholder="e.g. Millacoco 500ml Glass Jar" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
+                    <input type="text" id="add-p-name" required placeholder="e.g. Milla Coco 1 Ltr Classic Bottle" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -756,16 +859,17 @@ HTML;
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-bold text-stone-700 mb-1">Category (Type or Search)</label>
-                        <input type="text" id="add-p-cat" list="product-categories-list" required placeholder="Choose or type custom category..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
+                        <input type="text" id="add-p-cat" list="product-categories-list" required placeholder="e.g. Coconut Oil" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
                     </div>
                     <div>
                         <label class="block font-bold text-stone-700 mb-1">Badge Tag (Type or Search)</label>
-                        <input type="text" id="add-p-tag" list="product-tags-list" placeholder="Choose or type custom tag..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
+                        <input type="text" id="add-p-tag" list="product-tags-list" placeholder="e.g. Bestseller" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
                     </div>
                 </div>
                 <div>
                     <label class="block font-bold text-stone-700 mb-1">Description</label>
-                    <textarea id="add-p-desc" rows="2" placeholder="Brief product benefits and features..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]"></textarea>
+                    <div id="add-p-desc-editor" class="bg-white"></div>
+                    <textarea id="add-p-desc" class="hidden"></textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-2 border-t border-stone-100">
                     <button type="button" onclick="closeAddProductModal()" class="px-4 py-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50">Cancel</button>
@@ -795,7 +899,10 @@ HTML;
                 <!-- Live Image Preview & Choice Box -->
                 <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 flex items-center gap-4">
                     <div class="relative w-16 h-16 rounded-xl bg-white border border-stone-300 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
-                        <img id="edit-p-preview-img" src="/images/product_bottle.webp" alt="Preview" class="w-full h-full object-contain">
+                        <img id="edit-p-preview-img" src="" alt="Preview" class="w-full h-full object-cover">
+                        <button type="button" onclick="clearProductImage('edit')" title="Remove current photo" class="absolute top-1 right-1 z-10 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[9px] flex items-center justify-center shadow-md transition">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
                     </div>
                     <div class="flex-1 space-y-1.5">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">Current Photo</span>
@@ -828,16 +935,17 @@ HTML;
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-bold text-stone-700 mb-1">Category (Type or Search)</label>
-                        <input type="text" id="edit-cat" list="product-categories-list" required placeholder="Choose or type custom category..." class="w-full px-3 py-2 rounded-xl border border-stone-200 focus:border-[#611B10] outline-none">
+                        <input type="text" id="edit-cat" list="product-categories-list" required placeholder="e.g. Coconut Oil" class="w-full px-3 py-2 rounded-xl border border-stone-200 focus:border-[#611B10] outline-none">
                     </div>
                     <div>
                         <label class="block font-bold text-stone-700 mb-1">Badge Tag (Type or Search)</label>
-                        <input type="text" id="edit-tag" list="product-tags-list" placeholder="Choose or type custom tag..." class="w-full px-3 py-2 rounded-xl border border-stone-200 focus:border-[#611B10] outline-none">
+                        <input type="text" id="edit-tag" list="product-tags-list" placeholder="e.g. Bestseller" class="w-full px-3 py-2 rounded-xl border border-stone-200 focus:border-[#611B10] outline-none">
                     </div>
                 </div>
                 <div>
                     <label class="block font-bold text-stone-700 mb-1">Description</label>
-                    <textarea id="edit-desc" rows="2" class="w-full px-3 py-2 rounded-xl border border-stone-200 focus:border-[#611B10] outline-none"></textarea>
+                    <div id="edit-desc-editor" class="bg-white"></div>
+                    <textarea id="edit-desc" class="hidden"></textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-2 border-t border-stone-100">
                     <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50">Cancel</button>
@@ -1049,7 +1157,7 @@ HTML;
                 <!-- Combo Photo Upload with Cropper -->
                 <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 flex items-center gap-4">
                     <div class="relative w-16 h-16 rounded-xl bg-white border border-stone-300 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
-                        <img id="add-combo-preview-img" src="/images/product_pouch.png" alt="Preview" class="w-full h-full object-cover">
+                        <img id="add-combo-preview-img" src="/images/product-pouch-branded.jpg" alt="Preview" class="w-full h-full object-cover">
                     </div>
                     <div class="flex-1 space-y-1.5">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">Combo Bundle Visual</span>
@@ -1061,7 +1169,7 @@ HTML;
                             </label>
                             <span id="add-combo-source-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 font-medium">Ready</span>
                         </div>
-                        <input type="hidden" id="add-combo-image" value="images/product_pouch.png">
+                        <input type="hidden" id="add-combo-image" value="images/product-pouch-branded.jpg">
                     </div>
                 </div>
 
@@ -1382,7 +1490,7 @@ HTML;
             const category = document.getElementById('add-p-cat').value;
             const image = document.getElementById('add-p-image').value || 'images/product_bottle.webp';
             const external_url = document.getElementById('add-p-url').value;
-            const description = document.getElementById('add-p-desc').value;
+            const description = (window.addDescQuill ? window.addDescQuill.root.innerHTML : document.getElementById('add-p-desc').value);
 
             try {
                 const res = await fetch('/mc-desk/api/admin/products', {
@@ -1598,6 +1706,19 @@ HTML;
                     let imageInput = null;
                     let sourceBadge = null;
                     let pathDisplay = null;
+                    const mode = cropperTargetMode || '';
+                    if (mode === 'add') {
+                        const emptyEl = document.getElementById('add-p-preview-empty');
+                        if (emptyEl) emptyEl.classList.add('hidden');
+                        const addImg = document.getElementById('add-p-preview-img');
+                        if (addImg) addImg.classList.remove('hidden');
+                        const addRm = document.getElementById('add-p-remove-btn');
+                        if (addRm) addRm.classList.remove('hidden');
+                    }
+                    if (mode === 'edit') {
+                        const editImg = document.getElementById('edit-p-preview-img');
+                        if (editImg) editImg.classList.remove('hidden');
+                    }
 
                     if (mode === 'add-t-avatar') {
                         previewImg = document.getElementById('add-t-avatar-preview');
@@ -1689,6 +1810,7 @@ HTML;
             document.getElementById('edit-image').value = image || 'images/product_bottle.webp';
             document.getElementById('edit-url').value = url || '';
             document.getElementById('edit-desc').value = desc || '';
+            if (window.editDescQuill) { window.editDescQuill.root.innerHTML = desc || ''; }
 
             const modal = document.getElementById('edit-modal');
             modal.classList.remove('invisible', 'opacity-0', 'pointer-events-none');
@@ -1707,7 +1829,7 @@ HTML;
             const category = document.getElementById('edit-cat').value;
             const image = document.getElementById('edit-image').value;
             const external_url = document.getElementById('edit-url').value;
-            const description = document.getElementById('edit-desc').value;
+            const description = (window.editDescQuill ? window.editDescQuill.root.innerHTML : document.getElementById('edit-desc').value);
 
             try {
                 const res = await fetch('/mc-desk/api/admin/products/' + id, {
@@ -2158,6 +2280,45 @@ HTML;
             }
         }
 
+        // Initialize Quill rich-text editors for Add & Edit Product descriptions
+        (function initProductQuillEditors() {
+            if (typeof Quill === 'undefined') return;
+            const toolbar = [['bold', 'italic', 'underline'], [{ 'list': 'ordered' }, { 'list': 'bullet' }], ['link', 'clean']];
+            const addEl = document.getElementById('add-p-desc-editor');
+            if (addEl && !window.addDescQuill) {
+                window.addDescQuill = new Quill(addEl, { theme: 'snow', placeholder: 'Brief product benefits and features...', modules: { toolbar } });
+            }
+            const editEl = document.getElementById('edit-desc-editor');
+            if (editEl && !window.editDescQuill) {
+                window.editDescQuill = new Quill(editEl, { theme: 'snow', placeholder: 'Brief product benefits and features...', modules: { toolbar } });
+            }
+        })();
+
+        function clearProductImage(mode) {
+            const imgEl = document.getElementById(mode === 'add' ? 'add-p-preview-img' : 'edit-p-preview-img');
+            const inputEl = document.getElementById(mode === 'add' ? 'add-p-image' : 'edit-image');
+            if (inputEl) inputEl.value = '';
+            if (imgEl) {
+                imgEl.src = '';
+                imgEl.classList.add('hidden');
+            }
+            const emptyEl = document.getElementById('add-p-preview-empty');
+            if (mode === 'add' && emptyEl) emptyEl.classList.remove('hidden');
+            const addRm = document.getElementById('add-p-remove-btn');
+            if (mode === 'add' && addRm) addRm.classList.add('hidden');
+        }
+
+        // Close any open modal when pressing Escape (safely)
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            ['closeAddProductModal','closeEditModal','closeAddFlagshipModal','closeFlagshipModal','closeAddComboModal','closeComboModal','closeAddTestimonialModal','closeEditTestimonialModal','closePasswordModal','closeCropperModal'].forEach(fn => {
+                try {
+                    if (typeof window[fn] === 'function') window[fn]();
+                } catch (_) {}
+            });
+            document.body.style.overflow = '';
+        });
+
         function logoutAdmin() {
             document.cookie = "admin_jwt=; Path=/mc-desk; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
             window.location.href = '/mc-desk/login';
@@ -2205,6 +2366,9 @@ HTML;
         $category = trim((string)($data['category'] ?? 'daily'));
         $platform = trim((string)($data['platform_name'] ?? 'Amazon'));
         $image = trim((string)($data['image'] ?? 'images/product_bottle.webp'));
+        $gallery = isset($data['gallery']) && is_array($data['gallery'])
+            ? json_encode(array_values(array_filter(array_map('trim', $data['gallery']))))
+            : '[]';
         $externalUrl = filter_var(trim($data['external_url'] ?? ''), FILTER_SANITIZE_URL);
         $desc = trim((string)($data['description'] ?? ''));
 
@@ -2220,8 +2384,8 @@ HTML;
         $slug = $slug . '-' . time();
 
         $stmt = $this->db->prepare(
-            "INSERT INTO products (name, slug, tag, category, price, discounted_from, image, description, external_url, platform_name, sort_order, is_active)
-             VALUES (:name, :slug, :tag, :category, :price, :discounted_from, :image, :description, :external_url, :platform_name, 10, 1)"
+            "INSERT INTO products (name, slug, tag, category, price, discounted_from, image, gallery, description, external_url, platform_name, sort_order, is_active)
+             VALUES (:name, :slug, :tag, :category, :price, :discounted_from, :image, :gallery, :description, :external_url, :platform_name, 10, 1)"
         );
 
         $stmt->execute([
@@ -2232,6 +2396,7 @@ HTML;
             ':price' => $price,
             ':discounted_from' => $discountedFrom,
             ':image' => $image,
+            ':gallery' => $gallery,
             ':description' => $desc,
             ':external_url' => $externalUrl,
             ':platform_name' => $platform

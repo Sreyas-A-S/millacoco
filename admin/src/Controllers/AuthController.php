@@ -82,6 +82,8 @@ class AuthController
 
         // Timing-attack safe password verification
         if (!$user || !password_verify($password, $user['password_hash'])) {
+            $ip = $request->getServerParams()['REMOTE_ADDR'] ?? 'unknown';
+            error_log("[MillaCoco Admin] Failed login attempt for '{$email}' from {$ip}");
             $response->getBody()->write(json_encode([
                 'status' => 'error',
                 'message' => 'Invalid email or credentials.'

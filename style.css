@@ -125,14 +125,94 @@ body {
 }
 
 /* Product Card Image Zoom Transition & Permanent Rounded Inner Corners */
+.product-card {
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #fffcf8 !important;
+    box-shadow: 0 10px 28px -10px rgba(97, 27, 16, 0.14), 0 4px 10px -4px rgba(0, 0, 0, 0.06) !important;
+    border: 1px solid rgba(212, 168, 83, 0.18) !important;
+}
+
+.product-card:hover {
+    box-shadow: 0 18px 36px -12px rgba(97, 27, 16, 0.2), 0 6px 14px -4px rgba(0, 0, 0, 0.08) !important;
+}
+
 .product-card-img {
     transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    border-radius: 1rem !important;
+    border-radius: 0 !important;
+    object-fit: cover !important;
 }
 
 .product-card .aspect-square {
-    border-radius: 1rem !important;
+    border-radius: 0 !important;
     overflow: hidden !important;
+    padding: 0 !important;
+    margin-bottom: 0 !important;
+    position: relative;
+}
+
+.product-card .aspect-square::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(255, 252, 248, 0) 74%, rgba(255, 252, 248, 0.55) 90%, #fffcf8 100%);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.product-card .aspect-square > span,
+.product-card .aspect-square > button {
+    z-index: 10 !important;
+}
+
+.product-card > div:not(:first-child) {
+    padding: 0.75rem 1rem 1rem !important;
+    position: relative;
+    z-index: 3;
+    background: #fffcf8;
+}
+
+.catalog-card .px-0\.5 {
+    padding: 0.65rem 0.9rem 0.25rem !important;
+}
+
+.catalog-card > button {
+    margin: 0 0.9rem 0.9rem !important;
+    width: calc(100% - 1.8rem) !important;
+}
+
+/* Image protection: deter casual drag / long-press save */
+img {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.heart-burst-particle {
+    position: fixed;
+    z-index: 99999;
+    pointer-events: none;
+    color: #e11d48;
+    font-size: 13px;
+    transform: translate(-50%, -50%) scale(0.4);
+    animation: heartFloatBurst 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    filter: drop-shadow(0 2px 4px rgba(225, 29, 72, 0.25));
+}
+
+@keyframes heartFloatBurst {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.4);
+    }
+    30% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--tx) * 0.55), calc(-50% + var(--ty) * 0.55)) scale(var(--s, 1));
+    }
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty) - 18px)) scale(0.35);
+    }
 }
 
 .product-card .aspect-square img {
@@ -238,16 +318,28 @@ body {
     bottom: 0;
     left: 0;
     right: 0;
-    height: 320px;
+    height: 380px;
     pointer-events: none;
-    z-index: 1;
-    background-image: url('images/botanical-pattern.svg');
+    z-index: 0;
+    background-image: url('images/footer-leaf-pattern.webp');
     background-repeat: repeat-x;
     background-position: bottom center;
-    background-size: 400px 320px;
-    opacity: 0.42;
-    -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%);
-    mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%);
+    background-size: cover;
+    opacity: 0.75;
+}
+
+@media (min-width: 640px) {
+    .footer-botanical {
+        height: 420px;
+        opacity: 0.8;
+    }
+}
+
+@media (min-width: 768px) {
+    .footer-botanical {
+        height: 480px;
+        background-size: contain;
+    }
 }
 
 /* Preloader Transition */

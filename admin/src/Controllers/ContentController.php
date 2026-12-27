@@ -120,8 +120,10 @@ HTML;
 
         // Build Testimonials HTML Table
         $testimonialsHtml = '';
+        $tSl = 1;
         foreach ($testimonials as $t) {
             $id = (int)$t['id'];
+            $displayTSl = $tSl++;
             $name = htmlspecialchars($t['author_name'], ENT_QUOTES, 'UTF-8');
             $location = htmlspecialchars($t['author_location'], ENT_QUOTES, 'UTF-8');
             $tag = htmlspecialchars($t['tag'] ?? 'Verified Buyer', ENT_QUOTES, 'UTF-8');
@@ -131,7 +133,7 @@ HTML;
 
             $testimonialsHtml .= <<<HTML
             <tr class="hover:bg-amber-50/40 transition">
-                <td class="py-3 px-4 font-mono font-bold text-stone-500">#{$id}</td>
+                <td class="py-3 px-4 font-mono font-bold text-stone-500">{$displayTSl}</td>
                 <td class="py-3 px-4">
                     <div class="font-bold text-[#611B10] text-xs">{$name}</div>
                     <span class="text-[10px] text-stone-500">{$location}</span>
@@ -177,7 +179,7 @@ HTML;
     <!-- Mobile Top Header Bar -->
     <div class="md:hidden bg-[#611B10] text-[#FAF5EC] px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-40">
         <div class="flex items-center space-x-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#1C3822] border border-[#D4A853]/40 flex items-center justify-center p-1">
+            <div class="w-8 h-8 rounded-xl bg-[#FAF5EC] border border-[#D4A853]/60 flex items-center justify-center p-1">
                 <img src="/images/logo_gold.webp" alt="Logo" class="w-full h-full object-contain">
             </div>
             <span class="font-serif font-bold text-sm tracking-wider text-white">MILLACOCO</span>
@@ -196,7 +198,7 @@ HTML;
             <!-- Brand Badge -->
             <div class="p-6 border-b border-[#D4A853]/20 flex items-center justify-between">
                 <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#1C3822] border border-[#D4A853]/40 flex items-center justify-center p-1.5 shadow">
+                    <div class="w-10 h-10 rounded-xl bg-[#FAF5EC] border border-[#D4A853]/60 flex items-center justify-center p-1.5 shadow">
                         <img src="/images/logo_gold.webp" alt="Logo" class="w-full h-full object-contain">
                     </div>
                     <div>
@@ -281,46 +283,20 @@ HTML;
 
         <!-- Section 2: Testimonials Table & Add Form -->
         <div id="content-tab-reviews" class="content-pane hidden space-y-6">
-            <!-- Add New Testimonial Form Card -->
-            <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#D4A853]/30 shadow-2xs">
-                <h3 class="font-serif font-bold text-sm sm:text-base text-[#611B10] mb-3 flex items-center gap-2">
-                    <i class="fa-solid fa-plus-circle text-[#D4A853]"></i>
-                    <span>Add Verified Customer Review</span>
-                </h3>
-                <form onsubmit="handleCreateTestimonial(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
-                    <div class="sm:col-span-4">
-                        <label class="block font-bold text-stone-700 mb-1">Customer Name</label>
-                        <input type="text" id="t-author" required placeholder="e.g. Ananya Nair" class="w-full px-3 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
-                    </div>
-                    <div class="sm:col-span-4">
-                        <label class="block font-bold text-stone-700 mb-1">Location / City</label>
-                        <input type="text" id="t-location" required placeholder="e.g. Kozhikode, Kerala" class="w-full px-3 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
-                    </div>
-                    <div class="sm:col-span-4">
-                        <label class="block font-bold text-stone-700 mb-1">Tag / Category</label>
-                        <input type="text" id="t-tag" placeholder="e.g. Traditional Cooking" class="w-full px-3 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
-                    </div>
-                    <div class="sm:col-span-12">
-                        <label class="block font-bold text-stone-700 mb-1">Review Quote</label>
-                        <textarea id="t-quote" required rows="2" placeholder="Customer experience feedback..." class="w-full px-3 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]"></textarea>
-                    </div>
-                    <div class="sm:col-span-12 flex justify-end">
-                        <button type="submit" class="px-5 py-2 rounded-full bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white font-bold transition shadow-sm active:scale-95 flex items-center gap-1.5">
-                            <i class="fa-solid fa-plus"></i>
-                            <span>Publish Testimonial</span>
-                        </button>
-                    </div>
-                </form>
-            </div>
-
             <!-- Existing Testimonials Table -->
             <div class="bg-white rounded-2xl sm:rounded-3xl border border-[#D4A853]/30 p-4 sm:p-6 shadow-2xs">
-                <h3 class="font-serif font-bold text-sm sm:text-base text-[#611B10] mb-4">Published Reviews</h3>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-serif font-bold text-sm sm:text-base text-[#611B10]">Published Reviews</h3>
+                    <button type="button" onclick="document.getElementById('add-review-modal').classList.remove('hidden')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white text-xs font-bold shadow-sm transition active:scale-95">
+                        <i class="fa-solid fa-plus text-[10px]"></i>
+                        <span>Add Review</span>
+                    </button>
+                </div>
                 <div class="overflow-x-auto -mx-4 sm:mx-0">
                     <table class="w-full text-left text-xs min-w-[600px] sm:min-w-full">
                         <thead>
                             <tr class="border-b border-[#D4A853]/20 text-[#611B10]/60 font-bold uppercase tracking-wider text-[10px]">
-                                <th class="py-3 px-4">ID</th>
+                                <th class="py-3 px-4">SL No.</th>
                                 <th class="py-3 px-4">Author</th>
                                 <th class="py-3 px-4">Rating</th>
                                 <th class="py-3 px-4">Review Quote</th>
@@ -335,6 +311,55 @@ HTML;
             </div>
         </div>
     </main>
+
+    <!-- Add Verified Customer Review Modal -->
+    <div id="add-review-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl border border-[#D4A853]/30 space-y-4">
+            <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                <h3 class="font-serif font-bold text-base text-[#611B10] flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle text-[#D4A853]"></i>
+                    <span>Add Verified Customer Review</span>
+                </h3>
+                <button type="button" onclick="document.getElementById('add-review-modal').classList.add('hidden')" class="text-stone-400 hover:text-stone-700 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="handleCreateTestimonial(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+                <div class="sm:col-span-6">
+                    <label class="block font-bold text-stone-700 mb-1">Customer Name</label>
+                    <input type="text" id="t-author" required placeholder="e.g. Ananya Nair" class="w-full px-3 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
+                </div>
+                <div class="sm:col-span-6">
+                    <label class="block font-bold text-stone-700 mb-1">Location / City</label>
+                    <input type="text" id="t-location" required placeholder="e.g. Chathannoor, Kollam" class="w-full px-3 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
+                </div>
+                <div class="sm:col-span-6">
+                    <label class="block font-bold text-stone-700 mb-1">Tag / Category</label>
+                    <input type="text" id="t-tag" placeholder="e.g. Traditional Cooking" class="w-full px-3 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
+                </div>
+                <div class="sm:col-span-6">
+                    <label class="block font-bold text-stone-700 mb-1">Avatar Image URL <span class="font-normal text-stone-400">(optional)</span></label>
+                    <input type="url" id="t-avatar" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]">
+                </div>
+                <div class="sm:col-span-12">
+                    <label class="block font-bold text-stone-700 mb-1">Review Quote</label>
+                    <textarea id="t-quote" required rows="3" placeholder="Customer experience feedback..." class="w-full px-3 py-2 rounded-xl border border-stone-200 outline-none focus:border-[#611B10]"></textarea>
+                </div>
+                <div class="sm:col-span-12 flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="document.getElementById('add-review-modal').classList.add('hidden')" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-full bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white font-bold transition shadow-sm active:scale-95 flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Publish Review</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') document.getElementById('add-review-modal')?.classList.add('hidden');
+        });
+    </script>
 
     <!-- Edit Combo Modal -->
     <div id="combo-modal" class="fixed inset-0 z-50 invisible opacity-0 pointer-events-none transition-all duration-300 flex items-center justify-center p-4">
@@ -436,13 +461,14 @@ HTML;
             const author_name = document.getElementById('t-author').value;
             const author_location = document.getElementById('t-location').value;
             const tag = document.getElementById('t-tag').value || 'Verified Buyer';
+            const avatar_url = (document.getElementById('t-avatar')?.value || '').trim() || null;
             const quote = document.getElementById('t-quote').value;
 
             try {
                 const res = await fetch('/mc-desk/api/admin/testimonials', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ author_name, author_location, tag, quote, rating: 5 })
+                    body: JSON.stringify({ author_name, author_location, tag, avatar_url, quote, rating: 5 })
                 });
                 const data = await res.json();
                 if (res.ok && data.status === 'success') {

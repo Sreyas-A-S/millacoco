@@ -190,7 +190,7 @@ HTML;
     <!-- Mobile Top Header Bar -->
     <div class="md:hidden bg-[#611B10] text-[#FAF5EC] px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-40">
         <div class="flex items-center space-x-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#1C3822] border border-[#D4A853]/40 flex items-center justify-center p-1">
+            <div class="w-8 h-8 rounded-xl bg-[#FAF5EC] border border-[#D4A853]/60 flex items-center justify-center p-1">
                 <img src="/images/logo_gold.webp" alt="Logo" class="w-full h-full object-contain">
             </div>
             <span class="font-serif font-bold text-sm tracking-wider text-white">MILLACOCO</span>
@@ -209,7 +209,7 @@ HTML;
             <!-- Brand Badge -->
             <div class="p-6 border-b border-[#D4A853]/20 flex items-center justify-between">
                 <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#1C3822] border border-[#D4A853]/40 flex items-center justify-center p-1.5 shadow">
+                    <div class="w-10 h-10 rounded-xl bg-[#FAF5EC] border border-[#D4A853]/60 flex items-center justify-center p-1.5 shadow">
                         <img src="/images/logo_gold.webp" alt="Logo" class="w-full h-full object-contain">
                     </div>
                     <div>
