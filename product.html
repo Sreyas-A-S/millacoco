@@ -90,7 +90,8 @@
                 <button type="button" id="pd-fullscreen-btn" onclick="openPdLightbox()" title="View Fullscreen" class="absolute top-5 right-5 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-[#611B10] text-[#611B10] hover:text-[#D4A853] shadow-md flex items-center justify-center transition opacity-90 group-hover:opacity-100">
                     <i class="fa-solid fa-expand text-xs"></i>
                 </button>
-                <img id="pd-image" onclick="openPdLightbox()" src="images/product-bottle-1l-branded.webp" alt="Product" class="w-full h-full object-cover cursor-zoom-in transition duration-300">
+                <div id="pd-img-skeleton" class="absolute inset-0 bg-[#FAF5EC] animate-pulse"></div>
+                <img id="pd-image" onclick="openPdLightbox()" src="" alt="Product" class="hidden w-full h-full object-cover cursor-zoom-in transition duration-300">
                 <!-- Multi-image Carousel Controls (shown automatically when >1 image) -->
                 <button type="button" id="pd-prev-btn" onclick="stepPdSlide(-1)" class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-[#611B10] text-[#611B10] hover:text-white shadow-md flex items-center justify-center transition">
                     <i class="fa-solid fa-chevron-left text-xs"></i>
@@ -281,7 +282,11 @@
 
         function renderPdSlide() {
             const src = pdImages[pdSlideIdx] || 'images/product-bottle-1l-branded.webp';
-            document.getElementById('pd-image').src = src;
+            const imgEl = document.getElementById('pd-image');
+            imgEl.src = src;
+            imgEl.classList.remove('hidden');
+            const skel = document.getElementById('pd-img-skeleton');
+            if (skel) skel.classList.add('hidden');
             document.getElementById('pd-lightbox-img').src = src;
             const dots = document.querySelectorAll('#pd-dots button');
             dots.forEach((d, i) => {
