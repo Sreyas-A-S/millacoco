@@ -220,9 +220,15 @@
         </div>
 
         <div id="track-missing" class="hidden bg-white rounded-2xl border border-[#D4A853]/30 shadow-lg p-12 text-center space-y-3">
-            <i class="fa-solid fa-box-open text-4xl text-[#D4A853]"></i>
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-[#FAF5EC] border border-[#D4A853]/30 flex items-center justify-center">
+                <i class="fa-solid fa-box-open text-2xl text-[#D4A853]"></i>
+            </div>
             <h2 class="font-serif font-bold text-2xl text-[#611B10]">Tracking link not found</h2>
-            <p class="text-xs text-stone-500">Please double-check the link shared with you.</p>
+            <p class="text-xs text-stone-500 max-w-sm mx-auto leading-relaxed">We couldn't find an order for this tracking link. Please double-check the code and try again, or paste the full link shared with you.</p>
+            <button type="button" onclick="document.getElementById('tr-lookup-input').focus(); document.getElementById('tr-lookup-input').select();" class="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#611B10] hover:bg-[#782315] text-[#D4A853] hover:text-white text-xs font-bold transition">
+                <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
+                Track Another Order
+            </button>
         </div>
         </div>
     </main>

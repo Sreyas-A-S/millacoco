@@ -45,8 +45,10 @@ class TrackingController
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$row) {
+            // Return HTTP 200 with an error payload so the track page can show its designed
+            // "not found" state without noisy 404 errors in the browser console.
             $response->getBody()->write(json_encode(['status' => 'error', 'message' => 'Tracking link not found.']));
-            return $response->withStatus(404)->withHeader('Content-Type', 'application/json');
+            return $response->withStatus(200)->withHeader('Content-Type', 'application/json');
         }
 
         // Fetch full chronological tracking history
