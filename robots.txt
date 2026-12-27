@@ -1,5 +1,22 @@
 User-agent: *
 Allow: /
+Disallow: /mc-desk/
 Disallow: /admin/
 
-Sitemap: https://millacoco.com/sitemap.xml
+# Explicitly allow AI search & answer crawlers (GEO)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://millacoco.in/sitemap.xml

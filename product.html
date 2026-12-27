@@ -7,6 +7,19 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Product Details | Milla Coco Pure Kerala Coconut Oil</title>
+    <meta name="description" content="100% pure Kerala coconut oil from Milla Coco, Chathannoor, Kollam. Dried in our own electric dryer facility without smoke or chemical drying agents.">
+    <link rel="canonical" id="pd-canonical" href="https://millacoco.in/products">
+    <meta property="og:type" content="product">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:site_name" content="Milla Coco">
+    <meta property="og:title" id="pd-og-title" content="Milla Coco Pure Kerala Coconut Oil">
+    <meta property="og:description" id="pd-og-desc" content="100% pure Kerala coconut oil dried in our own electric dryer facility without smoke or chemical drying agents.">
+    <meta property="og:image" id="pd-og-image" content="https://millacoco.in/images/og_whatsapp.jpg">
+    <meta property="og:url" id="pd-og-url" content="https://millacoco.in/products">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" id="pd-tw-title" content="Milla Coco Pure Kerala Coconut Oil">
+    <meta name="twitter:description" id="pd-tw-desc" content="100% pure Kerala coconut oil dried in our own electric dryer facility without smoke or chemical drying agents.">
+    <meta name="twitter:image" id="pd-tw-image" content="https://millacoco.in/images/og_whatsapp.jpg">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -388,6 +401,36 @@
 
                 pdCurrentTitle = product.name || 'Milla Coco';
                 document.title = `${product.name} | Milla Coco`;
+                const plainDesc = (product.description || '100% pure Kerala coconut oil dried in our own electric dryer facility without smoke or chemical drying agents.').replace(/<[^>]*>/g, '').trim();
+                const absImg = product.image ? (product.image.startsWith('http') ? product.image : `https://millacoco.in/${product.image.replace(/^\//, '')}`) : 'https://millacoco.in/images/og_whatsapp.jpg';
+                const absUrl = `https://millacoco.in/product/${encodeURIComponent(product.slug || product.id)}`;
+                const setMeta = (id, attr, val) => { const el = document.getElementById(id); if (el) el.setAttribute(attr, val); };
+                setMeta('pd-canonical', 'href', absUrl);
+                setMeta('pd-og-title', 'content', `${product.name} | Milla Coco`);
+                setMeta('pd-og-desc', 'content', plainDesc);
+                setMeta('pd-og-image', 'content', absImg);
+                setMeta('pd-og-url', 'content', absUrl);
+                setMeta('pd-tw-title', 'content', `${product.name} | Milla Coco`);
+                setMeta('pd-tw-desc', 'content', plainDesc);
+                setMeta('pd-tw-image', 'content', absImg);
+                const ld = document.createElement('script');
+                ld.type = 'application/ld+json';
+                ld.textContent = JSON.stringify({
+                    '@context': 'https://schema.org',
+                    '@type': 'Product',
+                    name: product.name,
+                    description: plainDesc,
+                    image: absImg,
+                    brand: { '@type': 'Brand', name: 'Milla Coco' },
+                    offers: {
+                        '@type': 'Offer',
+                        priceCurrency: 'INR',
+                        price: String(parseFloat(product.price || 0).toFixed(2)),
+                        availability: 'https://schema.org/InStock',
+                        url: absUrl
+                    }
+                });
+                document.head.appendChild(ld);
                 document.getElementById('pd-crumb').textContent = product.name;
                 document.getElementById('pd-name').textContent = product.name;
                 document.getElementById('pd-image').alt = product.name;
