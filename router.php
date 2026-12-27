@@ -21,7 +21,7 @@ $cleanPath = trim($uri, '/');
 
 // Support clean slug URLs for product detail pages (/product/<slug>)
 if (str_starts_with($cleanPath, 'product/')) {
-    require __DIR__ . '/product.html';
+    require __DIR__ . '/product.php';
     exit;
 }
 

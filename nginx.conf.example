@@ -95,9 +95,12 @@ server {
         return 301 /;
     }
 
-    # Clean slug URLs for product detail pages (/product/<slug> -> /product.html)
+    # Clean slug URLs for product detail pages (/product/<slug> -> server-rendered product.php for OG/SEO)
     location ~ ^/product/[^/]+/?$ {
-        try_files /product.html =404;
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root/product.php;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
     }
 
     # Main Storefront Route Resolution:
