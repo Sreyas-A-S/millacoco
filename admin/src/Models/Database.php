@@ -126,6 +126,10 @@ class Database
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                 external_url TEXT DEFAULT 'https://wa.me/918089757815'
             )");
+        } catch (\Throwable $e) {
+            error_log('Migration Error (combo_packs): ' . $e->getMessage());
+        }
+
         // 5. Ensure shipments table exists for shareable order tracking links
         try {
             $pdo->exec("CREATE TABLE IF NOT EXISTS shipments (
