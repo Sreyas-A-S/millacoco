@@ -21,6 +21,10 @@ if (!in_array('gallery', $cols, true)) {
     $pdo->exec("ALTER TABLE products ADD COLUMN gallery TEXT DEFAULT '[]'");
     echo "Added gallery column to products.\n";
 }
+if (!in_array('stock_label', $cols, true)) {
+    $pdo->exec("ALTER TABLE products ADD COLUMN stock_label TEXT DEFAULT NULL");
+    echo "Added stock_label column to products.\n";
+}
 
 // 2. Sync authentic Milla Coco site_settings
 $settingsUpdates = [

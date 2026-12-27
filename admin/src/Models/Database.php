@@ -68,6 +68,9 @@ class Database
             if (!in_array('gallery', $colNames, true)) {
                 $pdo->exec("ALTER TABLE products ADD COLUMN gallery TEXT DEFAULT '[]'");
             }
+            if (!in_array('stock_label', $colNames, true)) {
+                $pdo->exec("ALTER TABLE products ADD COLUMN stock_label TEXT DEFAULT NULL");
+            }
         } catch (\Throwable $e) {
             error_log('Migration Error (products): ' . $e->getMessage());
         }

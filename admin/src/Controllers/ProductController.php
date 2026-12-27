@@ -55,7 +55,7 @@ class ProductController
         $countStmt->execute($params);
         $total = (int)$countStmt->fetchColumn();
 
-        $sql = "SELECT id, name, slug, tag, category, price, discounted_from, image, COALESCE(gallery, '[]') AS gallery, description, external_url, platform_name, is_active, COALESCE(click_count, 0) AS click_count
+        $sql = "SELECT id, name, slug, tag, category, price, discounted_from, image, COALESCE(gallery, '[]') AS gallery, stock_label, description, external_url, platform_name, is_active, COALESCE(click_count, 0) AS click_count
                 FROM products {$where}
                 ORDER BY sort_order ASC, id ASC";
 
@@ -2424,6 +2424,9 @@ HTML;
         $category = trim((string)($data['category'] ?? 'daily'));
         $platform = trim((string)($data['platform_name'] ?? 'Amazon'));
         $image = trim((string)($data['image'] ?? 'images/product_bottle.webp'));
+        $stockLabel = isset($data['stock_label']) && trim((string)$data['stock_label']) !== ''
+            ? trim((string)$data['stock_label'])
+            : null;
         $gallery = isset($data['gallery']) && is_array($data['gallery'])
             ? json_encode(array_values(array_filter(array_map('trim', $data['gallery']))))
             : '[]';
@@ -2442,8 +2445,8 @@ HTML;
         $slug = $slug . '-' . time();
 
         $stmt = $this->db->prepare(
-            "INSERT INTO products (name, slug, tag, category, price, discounted_from, image, gallery, description, external_url, platform_name, sort_order, is_active)
-             VALUES (:name, :slug, :tag, :category, :price, :discounted_from, :image, :gallery, :description, :external_url, :platform_name, 10, 1)"
+            "INSERT INTO products (name, slug, tag, category, price, discounted_from, image, gallery, stock_label, description, external_url, platform_name, sort_order, is_active)
+             VALUES (:name, :slug, :tag, :category, :price, :discounted_from, :image, :gallery, :stock_label, :description, :external_url, :platform_name, 10, 1)"
         );
 
         $stmt->execute([
@@ -2455,6 +2458,7 @@ HTML;
             ':discounted_from' => $discountedFrom,
             ':image' => $image,
             ':gallery' => $gallery,
+            ':stock_label' => $stockLabel,
             ':description' => $desc,
             ':external_url' => $externalUrl,
             ':platform_name' => $platform
