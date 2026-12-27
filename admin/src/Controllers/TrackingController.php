@@ -373,9 +373,16 @@ HTML;
     </div>
 
     <script>
+        function showTrackToast(msg) {
+            const t = document.createElement('div');
+            t.className = 'fixed bottom-5 right-5 z-[99999] bg-[#611B10] text-[#D4A853] border border-[#D4A853]/40 px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xl transition-opacity duration-300';
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2200);
+        }
         function copyShareLink(code) {
             const url = window.location.origin + '/track/' + code;
-            navigator.clipboard.writeText(url).then(() => alert('Copied tracking link: ' + url));
+            navigator.clipboard.writeText(url).then(() => showTrackToast('Copied: ' + url)).catch(() => showTrackToast('Link ready: ' + url));
         }
         function openUpdateModal(id, status, courier, loc, note) {
             document.getElementById('u-id').value = id;
@@ -401,7 +408,10 @@ HTML;
                 });
                 const data = await res.json().catch(() => ({}));
                 if (res.ok && data.status === 'success') {
-                    window.location.reload();
+                    const shareUrl = window.location.origin + (data.share_url || ('/track/' + data.tracking_code));
+                    try { await navigator.clipboard.writeText(shareUrl); } catch (_) {}
+                    showTrackToast('Tracking link created & copied!');
+                    setTimeout(() => window.location.reload(), 900);
                 } else {
                     alert(data.message || 'Could not create tracking link (HTTP ' + res.status + ').');
                 }
