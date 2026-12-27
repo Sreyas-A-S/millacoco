@@ -126,8 +126,21 @@ class Database
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                 external_url TEXT DEFAULT 'https://wa.me/918089757815'
             )");
+        // 5. Ensure shipments table exists for shareable order tracking links
+        try {
+            $pdo->exec("CREATE TABLE IF NOT EXISTS shipments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                tracking_code TEXT NOT NULL UNIQUE,
+                customer_name TEXT NOT NULL,
+                courier_name TEXT DEFAULT '',
+                order_note TEXT DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'Order Placed',
+                location TEXT DEFAULT '',
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )");
         } catch (\Throwable $e) {
-            error_log('Migration Error (combo_packs): ' . $e->getMessage());
+            error_log('Migration Error (shipments): ' . $e->getMessage());
         }
     }
 

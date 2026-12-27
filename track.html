@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Order | Milla Coco</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #FAF5EC; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+    </style>
+</head>
+<body class="text-[#3a0e07] min-h-screen flex flex-col">
+    <header class="bg-[#FAF5EC] border-b border-[#D4A853]/25 py-4 px-4 sm:px-8">
+        <div class="max-w-3xl mx-auto flex items-center justify-between">
+            <a href="/" class="flex items-center space-x-2.5">
+                <img src="images/logo_gold.webp" alt="Milla Coco" class="w-9 h-9 object-contain">
+                <span class="font-serif font-bold text-lg tracking-wider text-[#611B10]">MILLACOCO</span>
+            </a>
+            <a href="/" class="text-xs font-semibold text-[#611B10] hover:underline">Visit Store</a>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-10">
+        <div id="track-card" class="bg-white rounded-3xl border border-[#D4A853]/30 shadow-lg p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 pb-4">
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-stone-400 font-bold">Order Tracking</p>
+                    <h1 id="tr-code" class="font-mono font-bold text-2xl text-[#611B10] mt-0.5">Loading...</h1>
+                    <p id="tr-customer" class="text-xs text-stone-600 mt-1"></p>
+                </div>
+                <span id="tr-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#FAF5EC] text-[#611B10] border border-[#D4A853]/40"></span>
+            </div>
+
+            <div id="tr-steps" class="space-y-4"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-stone-100 text-xs">
+                <div class="bg-[#FAF5EC] rounded-2xl p-3.5">
+                    <span class="text-[10px] uppercase tracking-wider text-stone-400 font-bold block">Courier</span>
+                    <span id="tr-courier" class="font-semibold text-[#611B10] mt-0.5 block">-</span>
+                </div>
+                <div class="bg-[#FAF5EC] rounded-2xl p-3.5">
+                    <span class="text-[10px] uppercase tracking-wider text-stone-400 font-bold block">Current Location</span>
+                    <span id="tr-location" class="font-semibold text-[#611B10] mt-0.5 block">-</span>
+                </div>
+                <div class="bg-[#FAF5EC] rounded-2xl p-3.5 sm:col-span-2 hidden" id="tr-note-wrap">
+                    <span class="text-[10px] uppercase tracking-wider text-stone-400 font-bold block">Order Note</span>
+                    <span id="tr-note" class="font-medium text-stone-700 mt-0.5 block"></span>
+                </div>
+            </div>
+            <p id="tr-updated" class="text-[11px] text-stone-400 text-center"></p>
+        </div>
+
+        <div id="track-missing" class="hidden bg-white rounded-3xl border border-[#D4A853]/30 shadow-lg p-10 text-center space-y-3">
+            <i class="fa-solid fa-box-open text-3xl text-[#D4A853]"></i>
+            <h2 class="font-serif font-bold text-xl text-[#611B10]">Tracking link not found</h2>
+            <p class="text-xs text-stone-500">Please double-check the link shared with you.</p>
+        </div>
+    </main>
+
+    <script>
+        (async function () {
+            const STEPS = ['Order Placed', 'Packed', 'Dispatched', 'In Transit', 'Out for Delivery', 'Delivered'];
+            const parts = window.location.pathname.split('/').filter(Boolean);
+            const code = parts[0] === 'track' && parts[1] ? decodeURIComponent(parts[1]) : new URLSearchParams(location.search).get('code');
+            if (!code) {
+                document.getElementById('track-card').classList.add('hidden');
+                document.getElementById('track-missing').classList.remove('hidden');
+                return;
+            }
+            try {
+                const res = await fetch('/mc-desk/api/tracking/' + encodeURIComponent(code));
+                const json = await res.json();
+                if (!res.ok || json.status !== 'success') throw new Error();
+                const d = json.data;
+                document.getElementById('tr-code').textContent = d.tracking_code;
+                document.getElementById('tr-customer').textContent = d.customer_name;
+                document.getElementById('tr-badge').textContent = d.status;
+                document.getElementById('tr-courier').textContent = d.courier_name || 'To be assigned';
+                document.getElementById('tr-location').textContent = d.location || 'Processing at Milla Coco';
+                document.getElementById('tr-updated').textContent = 'Last updated: ' + (d.updated_at || '');
+                if (d.order_note) {
+                    document.getElementById('tr-note').textContent = d.order_note;
+                    document.getElementById('tr-note-wrap').classList.remove('hidden');
+                }
+                const idx = STEPS.indexOf(d.status);
+                document.getElementById('tr-steps').innerHTML = STEPS.map((st, i) => {
+                    const done = i <= idx;
+                    return `<div class="flex items-center gap-3">
+                        <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs shrink-0 ${done ? 'bg-[#611B10] text-[#D4A853]' : 'bg-stone-100 text-stone-400'}">
+                            <i class="fa-solid ${done ? 'fa-check' : 'fa-circle text-[6px]'}"></i>
+                        </div>
+                        <span class="text-sm ${done ? 'font-bold text-[#611B10]' : 'text-stone-400'}">${st}</span>
+                    </div>`;
+                }).join('');
+            } catch (_) {
+                document.getElementById('track-card').classList.add('hidden');
+                document.getElementById('track-missing').classList.remove('hidden');
+            }
+        })();
+    </script>
+</body>
+</html>

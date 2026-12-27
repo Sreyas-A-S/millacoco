@@ -7,6 +7,7 @@ use Millacoco\Admin\Controllers\DashboardController;
 use Millacoco\Admin\Controllers\ProductController;
 use Millacoco\Admin\Controllers\SettingsController;
 use Millacoco\Admin\Controllers\ContentController;
+use Millacoco\Admin\Controllers\TrackingController;
 use Millacoco\Admin\Middleware\JwtAuthMiddleware;
 use Millacoco\Admin\Middleware\RateLimitMiddleware;
 use Millacoco\Admin\Middleware\SecurityHeadersMiddleware;
@@ -71,6 +72,7 @@ $dashboardController = new DashboardController($db);
 $productController = new ProductController($db);
 $settingsController = new SettingsController($db);
 $contentController = new ContentController($db);
+$trackingController = new TrackingController($db);
 
 // --- Public Routes ---
 $app->get('/api/products', [$productController, 'getPublicProducts']);
@@ -79,6 +81,7 @@ $app->get('/api/settings', [$settingsController, 'getPublicSettings']);
 $app->get('/api/combos', [$contentController, 'getPublicCombos']);
 $app->get('/api/testimonials', [$contentController, 'getPublicTestimonials']);
 $app->get('/api/flagship', [$contentController, 'getPublicFlagship']);
+$app->get('/api/tracking/{code}', [$trackingController, 'getPublicTracking']);
 
 // Public CAPTCHA Challenge Generator
 $app->get('/api/captcha', [$authController, 'getCaptcha']);
@@ -94,7 +97,7 @@ $app->get('/login', function (Request $request, Response $response) {
 });
 
 // --- Protected Admin Routes (Guarded by JwtAuthMiddleware) ---
-$app->group('', function ($group) use ($dashboardController, $productController, $settingsController, $contentController, $authController) {
+$app->group('', function ($group) use ($dashboardController, $productController, $settingsController, $contentController, $authController, $trackingController) {
     $group->get('', [$dashboardController, 'index']);
     $group->get('/', [$dashboardController, 'index']);
     $group->get('/dashboard', [$dashboardController, 'index']);
@@ -122,6 +125,12 @@ $app->group('', function ($group) use ($dashboardController, $productController,
     $group->put('/api/admin/flagship/{id}', [$contentController, 'updateFlagshipSlide']);
     $group->delete('/api/admin/flagship/{id}', [$contentController, 'deleteFlagshipSlide']);
     
+    // Order Tracking Links
+    $group->get('/tracking', [$trackingController, 'renderTrackingPage']);
+    $group->post('/api/admin/tracking', [$trackingController, 'create']);
+    $group->put('/api/admin/tracking/{id}', [$trackingController, 'update']);
+    $group->delete('/api/admin/tracking/{id}', [$trackingController, 'delete']);
+
     // Admin Password Update
     $group->post('/api/admin/change-password', [$authController, 'updatePassword']);
 })->add(new JwtAuthMiddleware($settings['jwt']));

@@ -95,6 +95,11 @@ server {
         return 301 /;
     }
 
+    # Public shareable tracking links (/track/<code> -> track.html)
+    location ~ ^/track/[^/]+/?$ {
+        try_files /track.html =404;
+    }
+
     # Dynamic llms.txt for GEO powered by SQLite
     location = /llms.txt {
         include fastcgi_params;

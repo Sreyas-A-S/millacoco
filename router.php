@@ -29,6 +29,12 @@ if ($cleanPath === 'llms.txt') {
     exit;
 }
 
+// Public shareable tracking links (/track/<code>)
+if (str_starts_with($cleanPath, 'track/')) {
+    require __DIR__ . '/track.html';
+    exit;
+}
+
 // Support clean slug URLs for product detail pages (/product/<slug>)
 if (str_starts_with($cleanPath, 'product/')) {
     require __DIR__ . '/product.php';
