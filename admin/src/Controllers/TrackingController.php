@@ -375,7 +375,7 @@ HTML;
     <script>
         function copyShareLink(code) {
             const url = window.location.origin + '/track/' + code;
-            navigator.clipboard.writeText(url).then(() => alert('Copied tracking link:\n' + url));
+            navigator.clipboard.writeText(url).then(() => alert('Copied tracking link: ' + url));
         }
         function openUpdateModal(id, status, courier, loc, note) {
             document.getElementById('u-id').value = id;
