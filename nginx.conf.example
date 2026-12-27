@@ -95,6 +95,11 @@ server {
         return 301 /;
     }
 
+    # Clean slug URLs for product detail pages (/product/<slug> -> /product.html)
+    location ~ ^/product/[^/]+/?$ {
+        try_files /product.html =404;
+    }
+
     # Main Storefront Route Resolution:
     # 1. Exact static file ($uri)
     # 2. Exact directory ($uri/)
