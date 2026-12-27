@@ -103,6 +103,15 @@ class Database
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                 updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
             )");
+            $pdo->exec("CREATE TABLE IF NOT EXISTS shipment_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                shipment_id INTEGER NOT NULL,
+                status TEXT NOT NULL,
+                location TEXT DEFAULT '',
+                note TEXT DEFAULT '',
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (shipment_id) REFERENCES shipments(id) ON DELETE CASCADE
+            )");
         } catch (\Throwable $e) {
             error_log('Migration Error (flagship_slides): ' . $e->getMessage());
         }
@@ -142,6 +151,15 @@ class Database
                 location TEXT DEFAULT '',
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                 updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )");
+            $pdo->exec("CREATE TABLE IF NOT EXISTS shipment_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                shipment_id INTEGER NOT NULL,
+                status TEXT NOT NULL,
+                location TEXT DEFAULT '',
+                note TEXT DEFAULT '',
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (shipment_id) REFERENCES shipments(id) ON DELETE CASCADE
             )");
         } catch (\Throwable $e) {
             error_log('Migration Error (shipments): ' . $e->getMessage());

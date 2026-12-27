@@ -38,7 +38,7 @@ class TrackingController
         }
 
         $stmt = $this->db->prepare(
-            'SELECT tracking_code, customer_name, courier_name, order_note, status, location, created_at, updated_at
+            'SELECT id, tracking_code, customer_name, courier_name, order_note, status, location, created_at, updated_at
              FROM shipments WHERE tracking_code = :code LIMIT 1'
         );
         $stmt->execute([':code' => $code]);
@@ -48,6 +48,23 @@ class TrackingController
             $response->getBody()->write(json_encode(['status' => 'error', 'message' => 'Tracking link not found.']));
             return $response->withStatus(404)->withHeader('Content-Type', 'application/json');
         }
+
+        // Fetch full chronological tracking history
+        $evStmt = $this->db->prepare(
+            'SELECT status, location, note, created_at FROM shipment_events WHERE shipment_id = :sid ORDER BY id DESC'
+        );
+        $evStmt->execute([':sid' => $row['id']]);
+        $events = $evStmt->fetchAll(PDO::FETCH_ASSOC);
+        if (empty($events)) {
+            $events = [[
+                'status' => $row['status'],
+                'location' => $row['location'],
+                'note' => $row['order_note'],
+                'created_at' => $row['created_at'] ?: $row['updated_at'],
+            ]];
+        }
+        unset($row['id']);
+        $row['events'] = $events;
 
         $response->getBody()->write(json_encode(['status' => 'success', 'data' => $row]));
         return $response->withHeader('Content-Type', 'application/json');
@@ -87,6 +104,10 @@ class TrackingController
             ':loc' => $location,
         ]);
 
+        $newId = (int)$this->db->lastInsertId();
+        $ev = $this->db->prepare('INSERT INTO shipment_events (shipment_id, status, location, note) VALUES (:sid, :st, :loc, :note)');
+        $ev->execute([':sid' => $newId, ':st' => $status, ':loc' => $location, ':note' => $orderNote]);
+
         $response->getBody()->write(json_encode([
             'status' => 'success',
             'tracking_code' => $code,
@@ -124,6 +145,9 @@ class TrackingController
             ':note' => $orderNote,
             ':id' => $id,
         ]);
+
+        $ev = $this->db->prepare('INSERT INTO shipment_events (shipment_id, status, location, note) VALUES (:sid, :st, :loc, :note)');
+        $ev->execute([':sid' => $id, ':st' => $status, ':loc' => $location, ':note' => $orderNote]);
 
         $response->getBody()->write(json_encode(['status' => 'success', 'message' => 'Tracking status updated.']));
         return $response->withHeader('Content-Type', 'application/json');
