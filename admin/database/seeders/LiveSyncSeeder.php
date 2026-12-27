@@ -55,14 +55,80 @@ $insSetting->execute([
     ':t' => 'text',
 ]);
 
-// 3. Update branded WebP images for existing products (matches by slug)
-$productImages = [
-    'milla-coco-1-ltr-classic-bottle' => 'images/product-bottle-1l-branded.webp',
-    'milla-coco-500ml-refill-spout-pouch' => 'images/product-pouch-500ml-branded.webp',
+// 3. Replace legacy dummy seeded products with the 3 authentic Milla Coco products
+$legacySlugs = ['1-ltr-kitchen-pouch', '1-ltr-classic-bottle', '2-ltr-twin-pack', '5-ltr-household-can', 'virgin-hair-face-oil'];
+$delLegacy = $pdo->prepare('DELETE FROM products WHERE slug = :slug');
+foreach ($legacySlugs as $oldSlug) {
+    $delLegacy->execute([':slug' => $oldSlug]);
+}
+
+$realProducts = [
+    [
+        'name' => 'Milla Coco 1 Ltr Spout Pouch',
+        'slug' => 'milla-coco-1-ltr-spout-pouch',
+        'tag' => 'Spout Pouch',
+        'category' => 'Coconut Oil',
+        'price' => 280.0,
+        'discounted_from' => 310.0,
+        'image' => 'images/product-pouch-branded.jpg',
+        'description' => '100% Pure & Natural Kerala Coconut Oil in a convenient 1 Litre stand-up spout pouch. Dried in our own electric dryer facility without smoke or chemical drying agents.',
+        'external_url' => 'https://wa.me/918089757815?text=Hello%20Milla%20Coco!%20I%20would%20like%20to%20order%20the%201%20Ltr%20Spout%20Pouch.',
+        'sort_order' => 1,
+    ],
+    [
+        'name' => 'Milla Coco 1 Ltr Classic Bottle',
+        'slug' => 'milla-coco-1-ltr-classic-bottle',
+        'tag' => 'Bestseller',
+        'category' => 'Coconut Oil',
+        'price' => 290.0,
+        'discounted_from' => 320.0,
+        'image' => 'images/product-bottle-1l-branded.webp',
+        'description' => 'Pure Kerala Coconut Oil in a 1 Litre flip-top bottle for everyday cooking, frying, and traditional kitchen use.',
+        'external_url' => 'https://wa.me/918089757815?text=Hello%20Milla%20Coco!%20I%20would%20like%20to%20order%20the%201%20Ltr%20Classic%20Bottle.',
+        'sort_order' => 2,
+    ],
+    [
+        'name' => 'Milla Coco 500ml Refill Spout Pouch',
+        'slug' => 'milla-coco-500ml-refill-spout-pouch',
+        'tag' => '500ml Pouch',
+        'category' => 'Coconut Oil',
+        'price' => 150.0,
+        'discounted_from' => 170.0,
+        'image' => 'images/product-pouch-500ml-branded.webp',
+        'description' => 'Compact 500ml spout pouch of pure, unrefined Kerala coconut oil—ideal for easy pouring and kitchen refills.',
+        'external_url' => 'https://wa.me/918089757815?text=Hello%20Milla%20Coco!%20I%20would%20like%20to%20order%20the%20500ml%20Refill%20Spout%20Pouch.',
+        'sort_order' => 3,
+    ],
 ];
-$updProdImg = $pdo->prepare('UPDATE products SET image = :img WHERE slug = :slug');
-foreach ($productImages as $slug => $img) {
-    $updProdImg->execute([':img' => $img, ':slug' => $slug]);
+
+$insProd = $pdo->prepare(
+    "INSERT INTO products (name, slug, tag, category, price, discounted_from, image, gallery, description, external_url, platform_name, sort_order, is_active)
+     VALUES (:name, :slug, :tag, :category, :price, :discounted_from, :image, '[]', :description, :external_url, 'WhatsApp', :sort_order, 1)
+     ON CONFLICT(slug) DO UPDATE SET
+        name = excluded.name,
+        tag = excluded.tag,
+        category = excluded.category,
+        price = excluded.price,
+        discounted_from = excluded.discounted_from,
+        image = excluded.image,
+        description = excluded.description,
+        external_url = excluded.external_url,
+        sort_order = excluded.sort_order,
+        is_active = 1"
+);
+foreach ($realProducts as $rp) {
+    $insProd->execute([
+        ':name' => $rp['name'],
+        ':slug' => $rp['slug'],
+        ':tag' => $rp['tag'],
+        ':category' => $rp['category'],
+        ':price' => $rp['price'],
+        ':discounted_from' => $rp['discounted_from'],
+        ':image' => $rp['image'],
+        ':description' => $rp['description'],
+        ':external_url' => $rp['external_url'],
+        ':sort_order' => $rp['sort_order'],
+    ]);
 }
 
 // 4. Update combo_packs images, descriptions & WhatsApp links
