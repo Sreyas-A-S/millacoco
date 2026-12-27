@@ -551,6 +551,10 @@ HTML;
                     <i class="fa-solid fa-layer-group w-4"></i>
                     <span>Combos &amp; Reviews</span>
                 </a>
+                <a href="/mc-desk/tracking" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/5 text-[#FAF5EC]/80 hover:text-white transition">
+                    <i class="fa-solid fa-truck-fast w-4"></i>
+                    <span>Tracking Links</span>
+                </a>
                 <a href="/mc-desk/settings" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/5 text-[#FAF5EC]/80 hover:text-white transition">
                     <i class="fa-solid fa-gear w-4"></i>
                     <span>Site Settings</span>
