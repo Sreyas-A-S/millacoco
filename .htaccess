@@ -17,7 +17,8 @@ RewriteRule ^index\.html$ / [R=301,L]
 RewriteCond %{THE_REQUEST} \s/([^.]+)\.html[\s?] [NC]
 RewriteRule ^ %1 [R=301,L]
 
-# 4a. Clean slug URLs for product detail pages (/product/<slug> -> product.html)
+# 4a. Dynamic sitemap.xml & clean product detail URLs
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteRule ^product/[^/]+/?$ product.php [L]
 
 # 4. Internally resolve clean URLs to their corresponding .html files

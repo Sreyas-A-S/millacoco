@@ -19,6 +19,12 @@ if ($uri !== '/' && file_exists($filePath) && !is_dir($filePath)) {
 // 3. Clean URL routing for storefront pages (no .html extensions required)
 $cleanPath = trim($uri, '/');
 
+// Dynamic sitemap.xml from SQLite
+if ($cleanPath === 'sitemap.xml') {
+    require __DIR__ . '/sitemap.php';
+    exit;
+}
+
 // Support clean slug URLs for product detail pages (/product/<slug>)
 if (str_starts_with($cleanPath, 'product/')) {
     require __DIR__ . '/product.php';

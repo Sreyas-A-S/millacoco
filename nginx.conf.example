@@ -95,6 +95,14 @@ server {
         return 301 /;
     }
 
+    # Dynamic sitemap.xml powered by SQLite
+    location = /sitemap.xml {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root/sitemap.php;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
+    }
+
     # Clean slug URLs for product detail pages (/product/<slug> -> server-rendered product.php for OG/SEO)
     location ~ ^/product/[^/]+/?$ {
         include fastcgi_params;
