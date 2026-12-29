@@ -1,7 +1,7 @@
 # 1. HTTP to HTTPS Redirection (Port 80)
 server {
     if ($host = www.millacoco.in) {
-        return 301 https://$host$request_uri;
+        return 301 https://millacoco.in$request_uri;
     } # managed by Certbot
 
     if ($host = millacoco.in) {
@@ -38,6 +38,11 @@ server {
     listen 443 ssl;
     listen [::]:443 ssl;
     server_name millacoco.in www.millacoco.in;
+
+    # Canonical host: redirect www to the non-www domain
+    if ($host = www.millacoco.in) {
+        return 301 https://millacoco.in$request_uri;
+    }
 
     # Slim MUST point to the public folder where index.php lives to hide dependencies
     root /var/www/millacoco;

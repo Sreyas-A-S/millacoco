@@ -3,6 +3,14 @@ Allow: /
 Disallow: /mc-desk/
 Disallow: /admin/
 
+# Public storefront API endpoints (needed by Googlebot to render storefront pages)
+Allow: /mc-desk/api/products
+Allow: /mc-desk/api/combos
+Allow: /mc-desk/api/flagship
+Allow: /mc-desk/api/settings
+Allow: /mc-desk/api/testimonials
+Allow: /mc-desk/api/tracking/
+
 # Explicitly allow AI search & answer crawlers (GEO)
 User-agent: OAI-SearchBot
 Allow: /
