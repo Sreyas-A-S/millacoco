@@ -2244,10 +2244,6 @@ function renderCatalogProductCard(item) {
                 <img src="${item.image}" alt="${item.name}" onclick="window.location.href='/product/${encodeURIComponent(item.slug || item.id || '')}'" class="product-card-img img-skeleton-pending w-full h-full object-cover cursor-pointer" onload="this.classList.add('img-skeleton-loaded')" loading="lazy">
             </div>
             <div class="px-0.5">
-                <div class="flex items-center space-x-1 text-[#D4A853] text-[10px] mb-1">
-                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                    <span class="text-sage-500 text-[10px] ml-1">(${item.rating || '5.0'})</span>
-                </div>
                 <h3 class="font-serif font-bold text-xs sm:text-base text-sage-900 leading-snug"><a href="/product/${encodeURIComponent(item.slug || item.id || '')}" class="hover:text-[#611B10] transition">${item.name}</a></h3>
                 <p class="text-[10px] sm:text-xs text-sage-600 my-1 line-clamp-2">${item.desc || ''}</p>
                 <p class="price-tag text-xs sm:text-sm font-bold text-[#611B10] mb-2.5 sm:mb-3 flex items-center gap-1.5">
