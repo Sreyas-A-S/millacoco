@@ -74,7 +74,7 @@ $realProducts = [
         'category' => 'Coconut Oil',
         'price' => 280.0,
         'discounted_from' => 310.0,
-        'image' => 'images/product-pouch-branded.jpg',
+        'image' => 'images/product-pouch-branded.webp',
         'description' => '100% Pure & Natural Kerala Coconut Oil in a convenient 1 Litre stand-up spout pouch. Dried in our own electric dryer facility without smoke or chemical drying agents.',
         'external_url' => 'https://wa.me/918089757815?text=Hello%20Milla%20Coco!%20I%20would%20like%20to%20order%20the%201%20Ltr%20Spout%20Pouch.',
         'sort_order' => 1,
