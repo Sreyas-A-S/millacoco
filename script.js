@@ -597,7 +597,7 @@ let productCatalog = [
         id: 3,
         name: 'Millacoco 2 Ltr Twin Pack (1L x 2)', 
         price: 570, 
-        image: 'images/twin_pack.webp', 
+        image: 'images/twin_pack_branded.webp', 
         tag: 'Twin Value', 
         desc: 'Twin Pack 2 Litres',
         externalUrl: 'https://www.amazon.in/dp/B0DXXXXXX3',
@@ -608,7 +608,7 @@ let productCatalog = [
         id: 4,
         name: 'Millacoco 5 Ltr Household Can', 
         price: 1390, 
-        image: 'images/can_5ltr.webp', 
+        image: 'images/can_5ltr_branded.webp', 
         tag: 'Bulk Supply', 
         desc: '5 Ltr Heavy Can',
         externalUrl: 'https://www.amazon.in/dp/B0DXXXXXX4',
@@ -861,7 +861,7 @@ const comboPacks = [
         desc: '1 Ltr Classic Cooking Oil + Virgin Scalp & Skincare Oil with complimentary express delivery across India.',
         price: 590,
         oldPrice: 610,
-        image: 'images/combo_duo.webp',
+        image: 'images/combo_duo_branded.webp',
         btnLabel: 'ORDER DUO PACK',
         externalUrl: 'https://www.amazon.in/dp/B0DXXXXXX6'
     },
@@ -874,7 +874,7 @@ const comboPacks = [
         desc: 'Two 1 Ltr Classic Cold Pressed Glass Bottles packed together with zero shipping charge and extra freshness seal.',
         price: 570,
         oldPrice: 580,
-        image: 'images/twin_pack.webp',
+        image: 'images/twin_pack_branded.webp',
         btnLabel: 'ORDER TWIN PACK',
         externalUrl: 'https://www.amazon.in/dp/B0DXXXXXX3'
     },
@@ -887,7 +887,7 @@ const comboPacks = [
         desc: '5 Ltr Heavy Duty Household Can with free refill dispenser. Ideal for joint families and authentic festive Malabar cooking.',
         price: 1390,
         oldPrice: 1450,
-        image: 'images/can_5ltr.webp',
+        image: 'images/can_5ltr_branded.webp',
         btnLabel: 'ORDER 5L PACK',
         externalUrl: 'https://www.amazon.in/dp/B0DXXXXXX4'
     }
