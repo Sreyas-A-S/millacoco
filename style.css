@@ -181,6 +181,24 @@ body {
     width: calc(100% - 1.8rem) !important;
 }
 
+/* Guaranteed dark maroon footer contrast regardless of Tailwind CDN timing */
+#footer {
+    background-color: #3D140C !important;
+    color: #FAF5EC !important;
+}
+#footer p,
+#footer li,
+#footer a,
+#footer span {
+    color: #f0ebe3;
+}
+#footer a:hover {
+    color: #D4A853 !important;
+}
+#footer .text-\[\#D4A853\] {
+    color: #D4A853 !important;
+}
+
 /* Image protection: deter casual drag / long-press save */
 img {
     -webkit-user-drag: none;
