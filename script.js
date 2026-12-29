@@ -1,5 +1,5 @@
 // Tailwind CSS Configuration with Royal Maroon & Warm Amber Gold Palette (#611B10, #D4A853, #FAF5EC)
-tailwind.config = {
+if (typeof tailwind !== 'undefined') tailwind.config = {
     theme: {
         extend: {
             colors: {
