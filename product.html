@@ -539,6 +539,17 @@
                 console.error('Failed to load product details:', err);
             }
         })();
+
+        // Mobile menu toggle
+        (function () {
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            if (btn && menu) {
+                btn.addEventListener('click', () => {
+                    menu.classList.toggle('hidden');
+                });
+            }
+        })();
     </script>
 </body>
 </html>
